@@ -22,7 +22,7 @@ You need four things, all free.
 | What | Why | Where to get it |
 | --- | --- | --- |
 | A Windows PC with PowerShell | Everything runs on your computer | Already there |
-| This `kala-tutorials` folder | The scripts, video design, fonts and music | Ask Belén for a copy. Skip the `node_modules`, `auth` and `out` folders inside it: they are rebuilt on your PC |
+| This `kala-tutorials` folder | The scripts, video design, fonts and music | Ask Belén for access to [the repository](https://github.com/belencamargo-ravn/kala-tutorials), then run `git clone https://github.com/belencamargo-ravn/kala-tutorials.git`. The `node_modules`, `auth` and `out` folders aren't in it: they are built on your PC |
 | A Kala Dev account | The recorder signs in to Kala like a person does | [Kala Dev](https://kala-development.up.railway.app/). Best: a demo account for the role the video shows (Member, Team Manager, Admin), so its menu matches and test data stays out of real time sheets |
 | The Kala wiki | A starting list of flows (any flow in Kala works, documented or not) | [Product Guide › How it works](https://github.com/ravnhq/kala/wiki) |
 
