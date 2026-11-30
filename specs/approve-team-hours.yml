@@ -1,0 +1,93 @@
+# Kala tutorial: approving your team's hours (Team Manager), from the wiki: Team Manager role, flow 1.
+# Same format as approve-time-off.yml; see README.md for every field.
+#
+# Before recording:
+#   - Run the prep FIRST, the same day (Tuesday to Saturday):
+#       npm run record specs/approve-team-hours.prep.yml
+#     It has the Member submit 16 h this week himself, which is what this video approves.
+#   - Why not submit their drafts in this video, as the wiki flow shows? Since #870 (fix for #748),
+#     a manager can't approve entries they submitted (or created) for someone else. So this video
+#     only approves entries the teammate submitted themselves.
+#   - Records as a Team Manager, through impersonation: `npm run login -- --as manager`, then click
+#     Impersonate on Linda Harris. She manages Carrie Stoltenberg (in her User Approvals list, Nov 18, 2026).
+#     The person saved as `member` is Carrie Stoltenberg (seen Nov 18, 2026: the prep's 16 h landed on her).
+#     If someone re-saves `member` as another person, change the name below and check Linda manages them.
+#   - Approvals opens on "Status: Submitted" and "This Week". On Nov 18, 2026 nobody else in the
+#     org had submitted hours this week, so only the Member's week shows. If others do, the
+#     "Select all" step approves theirs too: check the list in the stills before rendering.
+#   - "Hide Charts" may be remembered by the browser. If a run fails on that step because the
+#     button now says "Show Charts", delete that step.
+#   - Labels checked on Kala Dev on Nov 18, 2026 as Admin. "# check" marks what wasn't seen as a Team Manager.
+
+title: Approve your team's hours.
+eyebrow: Kala · Approvals
+path: [Kala, Analyze, Approvals]
+tagline: Check. Approve. Done.
+start: /tracker
+account: manager       # record as the Team Manager saved by `npm run login -- --as manager`
+
+sections:
+  - { name: See who needs a look, short: Find }
+  - { name: Review the hours, short: Review }
+  - { name: Approve them, short: Approve }
+
+steps:
+  - section: See who needs a look
+    do: click
+    target: { role: link, name: User Approvals }
+    waitFor: { text: Carrie Stoltenberg }
+    caption: Open **User Approvals** in the sidebar.
+
+  - do: show
+    target: { css: "a:has-text('Carrie Stoltenberg')" }
+    highlight: { css: "a:has-text('Carrie Stoltenberg')" }                    # check: row is near the top for Linda
+    caption: See each teammate's **draft** and **pending** hours.
+
+  - section: Review the hours
+    do: click
+    target: { role: link, name: Approvals }
+    waitFor: { label: Select all on this page }          # the entries list has loaded
+    caption: Open **Approvals** to review submitted hours.
+
+  - do: show
+    target: { css: "[data-slot=badge]:has-text('Submitted')" }      # the "Status: Submitted" chip
+    highlight:
+      - { css: "[data-slot=badge]:has-text('Submitted')" }
+      - { role: button, name: This Week }
+    caption: It lists **Submitted** hours for **This Week**.
+
+  - do: click
+    target: { role: button, name: Hide Charts }
+    caption: Click **Hide Charts** to see the entries.
+    duration: 2
+
+  - do: show
+    target: { role: button, name: Design review }
+    highlight: { role: button, name: Design review }
+    caption: Check each entry's project, times and hours.
+    hold: 1
+
+  - section: Approve them
+    do: click
+    target: { label: Select all on this page }
+    caption: Tick the top box to select them all.
+
+  - do: show
+    target: { role: button, name: Reject Selected }
+    highlight: { role: button, name: Reject Selected }
+    caption: Wrong hours? **Reject Selected** sends them back.
+
+  - do: click
+    target: { role: button, name: Approve Selected }
+    focus: { role: alertdialog }
+    caption: All good? Click **Approve Selected**.
+
+  # A confirm window opens (repo notes: .claude/skills/verify-kala/features/approvals.md).
+  - do: click
+    target: { role: button, name: Approve, within: "[role=alertdialog]" }
+    caption: Click **Approve** to confirm.
+
+  - do: show
+    wide: true
+    caption: Done. Approved hours leave the **Submitted** list.
+    hold: 1

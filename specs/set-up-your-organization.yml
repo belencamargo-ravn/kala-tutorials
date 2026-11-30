@@ -1,0 +1,117 @@
+# Kala tutorial: set up your organization (Admin), from the wiki: Admin role, flow 12.
+# Same format as connect-slack.yml; see README.md for every field.
+#
+# OVERVIEW VIDEO (Belen, Nov 27, 2026: "no need to rerecord other flows, a simple zoom and a message
+# saying you do this in flow x"): every step only zooms in and names where it's covered. Nothing is
+# clicked except page changes, so nothing changes in Dev.
+#   Covered elsewhere:  clients & projects  -> set-up-client-and-project.yml
+#                       people & managers   -> add-a-manager.yml
+#                       groups              -> set-up-a-group.yml
+#                       time off            -> set-up-time-off.yml
+#                       payroll             -> close-payroll.yml
+#                       invoicing           -> invoice-a-client.yml
+#                       Slack               -> connect-slack.yml
+#                       daily target        -> check-team-workload.yml
+#   Not covered yet:    QuickBooks (wiki Admin flow 11) - no video.
+#
+# Before recording:
+#   - Records with your own Admin sign-in (no `account:`), from `npm run login`.
+#   - Seen Nov 27, 2026 on Dev: Workspace has General (Organization Name only, no logo), Regional
+#     (Organization Timezone), Time Entries (Lock Entries After, Allow empty entries, Tracker UI v2),
+#     Budget Thresholds, ... There is no "Default Rates" section there (the wiki and en.json mention one).
+#   - Labels from src/locales/en.json (Settings.workspace_settings, Settings.payroll, Settings.invoicing,
+#     develop, Nov 27, 2026) and the Settings sidebar seen on Nov 20, 2026. Section headings lower on
+#     the Workspace page may need a scroll: the camera jumps rather than glides (README).
+
+title: Set up your organization.
+eyebrow: Kala · Settings
+path: [Kala, Settings, Workspace]
+tagline: Set it up once. Track from day one.
+start: /settings/workspace
+
+sections:
+  - { name: Workspace basics, short: Basics }
+  - { name: Turn on what you use, short: Features }
+  - { name: Add people and connect tools, short: People }
+
+steps:
+  - section: Workspace basics
+    do: show
+    target: { text: General, exact: true }
+    highlight: { text: General, exact: true }
+    caption: In **Settings › Workspace**, set your **Organization Name**.
+
+  - do: show
+    target: { text: Regional, exact: true }
+    highlight: { text: Regional, exact: true }
+    caption: Set your organization's **timezone**.
+
+  - do: show
+    target: { text: Lock Entries After }
+    highlight:
+      - { text: Lock Entries After }
+      - { text: Allow empty entries }
+    caption: Choose when entries lock, and if empty ones are OK.
+
+  - do: show
+    target: { text: Budget Thresholds, exact: true }
+    highlight: { text: Budget Thresholds, exact: true }
+    caption: "**Budget Thresholds**: when projects warn you."
+
+  - do: show
+    target: { text: Running Timer Alerts, exact: true }
+    highlight: { text: Running Timer Alerts, exact: true }
+    caption: Remind people who leave a timer running.
+
+  - do: show
+    target: { text: Utilization Settings, exact: true }
+    highlight: { text: Utilization Settings, exact: true }
+    caption: 'Daily target and work days. Video: "Team workload".'
+    hold: 1
+
+  - section: Turn on what you use
+    do: goto
+    path: /settings/payroll
+    waitFor: { text: Enable payroll periods }
+    highlight: { text: Enable payroll periods }
+    caption: 'Turn on **payroll**. Video: "Close payroll".'
+
+  - do: goto
+    path: /settings/invoicing
+    waitFor: { text: Enable invoicing }
+    highlight: { text: Enable invoicing }
+    caption: 'Turn on **invoicing**. Video: "Invoice a client".'
+
+  - do: goto
+    path: /settings/time-off
+    waitFor: { role: switch, name: Enable Time Off }
+    highlight: { role: switch, name: Enable Time Off }
+    caption: 'Turn on **time off**. Video: "Set up time off".'
+    hold: 1
+
+  - section: Add people and connect tools
+    do: show
+    target: { role: link, name: Members }
+    highlight: { role: link, name: Members }
+    caption: 'Invite people. Video: "Make them a manager".'
+
+  - do: show
+    target: { role: link, name: Messaging }
+    highlight: { role: link, name: Messaging }
+    caption: 'Connect Slack. Video: "Connect Slack".'
+
+  - do: show
+    target: { role: link, name: Accounting }
+    highlight: { role: link, name: Accounting }
+    caption: Connect **QuickBooks** for invoices here.
+
+  - do: show
+    target: { role: link, name: Back to app }
+    highlight: { role: link, name: Back to app }
+    caption: 'Clients, projects, groups: see their own videos.'
+    hold: 1
+
+  - do: show
+    wide: true
+    caption: Your organization is ready to track time.
+    hold: 1

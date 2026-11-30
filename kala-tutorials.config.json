@@ -1,0 +1,21 @@
+{
+  "baseUrl": "https://kala-development.up.railway.app",
+  "viewport": {
+    "width": 1440,
+    "height": 810
+  },
+  "captureScale": 2,
+  "settleMs": 700,
+  "timezone": "America/La_Paz",
+  "output": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "crf": 16
+  },
+  "maxZoom": 1.8,
+  "focusZoom": 1.6,
+  "brand": {
+    "footer": "Questions? Ask in #kala-pilot"
+  }
+}

@@ -1,0 +1,175 @@
+# Kala tutorial: set up a group and link it to a project (Admin), from the wiki: Admin role, flow 6.
+# Same format as staff-project-and-tasks.yml; see README.md for every field.
+#
+# Before recording:
+#   - Records with your own Admin sign-in (no `account:`), from `npm run login`.
+#   - Recording CHANGES Dev, then undoes it: creates the group "Mobile squad" (Willard Carroll and
+#     Martin Pfeffer, Team Manager Linda Harris), links it to Parts Catalog API, then deletes the group
+#     in hidden steps (which also unlinks it). Linda already manages Willard and Martin directly, so
+#     deleting the group leaves nobody without a Team Manager.
+#     The project's Project Managers may get an Inbox notice "N people left Project Parts Catalog API
+#     (Mobile squad)" when the group is deleted: mock data, harmless.
+#     If a run fails halfway, the next run's `setup:` deletes the leftover "Mobile squad" first
+#     (names must be unique, ignoring case).
+#   - Only people with the Team Manager role can be a group's Team Manager: that's why Linda.
+#   - Labels from the repo's verify notes (groups.md): Team > Groups, input "Add new group", "Add",
+#     side panel with "Add Members" (pick, Escape, then "Add") and "Add Team Manager", text "This group
+#     has no Team Manager.", row menu "Actions for <name>" > Delete; and from the project's Assignments
+#     tab seen Nov 20, 2026 ("Add members", "Select a user or group", "Search users and groups...",
+#     "Add Member"; groups listed under "Groups"). For a group the button reads "Add group" (seen in the
+#     Nov 27, 2026 run). "# check" marks what wasn't seen on screen.
+
+title: Set up a group and link it to a project.
+eyebrow: Kala · Team
+path: [Kala, Manage, Team]
+tagline: One group. Managed. On the project.
+start: /tracker
+
+setup:
+  removeGroup: Mobile squad      # deletes a leftover group from a failed run (also on its own: npm run prep)
+
+sections:
+  - { name: Create the group, short: Create }
+  - { name: Add people and a manager, short: People }
+  - { name: Link it to a project, short: Project }
+
+steps:
+  - section: Create the group
+    do: click
+    target: { role: link, name: Team }
+    waitFor: { role: tab, name: Groups }
+    caption: Open **Team** in the sidebar.
+
+  - do: click
+    target: { role: tab, name: Groups }
+    waitFor: { placeholder: Add new group }
+    caption: Switch to **Groups**.
+
+  - do: type
+    target: { placeholder: Add new group }
+    text: Mobile squad
+    caption: Type the group's name.
+
+  - do: click
+    target: { role: button, name: Add, exact: true }
+    waitFor: { role: dialog }
+    focus: { role: dialog }
+    caption: Click **Add**. Names must be unique.
+
+  - section: Add people and a manager
+    do: show
+    target: { text: This group has no Team Manager., within: "[role=dialog]" }
+    highlight: { text: This group has no Team Manager., within: "[role=dialog]" }
+    caption: With no Team Manager, their time goes to Admins.
+
+  - do: click
+    target: { role: combobox, name: Add Members }                          # check
+    focus: { css: "[data-radix-popper-content-wrapper]" }
+    caption: Open **Add Members**.
+
+  - do: click
+    target: { text: Willard Carroll, within: "[data-radix-popper-content-wrapper]" }
+    caption: Pick the people in the group,
+    duration: 1.6
+
+  - do: click
+    target: { text: Martin Pfeffer, within: "[data-radix-popper-content-wrapper]" }
+    caption: as many as you need.
+    duration: 1.6
+
+  - do: key
+    key: Escape
+    hidden: true
+
+  - do: click
+    target: { role: button, name: Add, exact: true, within: "[role=dialog]" }
+    waitFor: { text: Martin Pfeffer, within: "[role=dialog]" }
+    caption: Click **Add**.
+
+  - do: click
+    target: { role: combobox, name: Add Team Manager }                     # check
+    focus: { css: "[data-radix-popper-content-wrapper]" }
+    caption: Now open **Add Team Manager**.
+
+  - do: click
+    target: { text: Linda Harris, within: "[data-radix-popper-content-wrapper]" }
+    focus: { role: dialog }
+    caption: She now manages everyone in the group.
+    hold: 1
+
+  - do: key
+    key: Escape
+    hidden: true
+
+  - section: Link it to a project
+    do: click
+    target: { role: link, name: Projects }
+    waitFor: { text: Parts Catalog API }
+    caption: Open **Projects**.
+
+  - do: click
+    target: { css: "a[data-testid^='list-item-']:has-text('Parts Catalog API')" }
+    waitFor: { role: tab, name: Assignments }
+    caption: Open the project.
+
+  - do: click
+    target: { role: tab, name: Assignments }
+    waitFor: { role: button, name: Add members }
+    caption: Open the **Assignments** tab.
+
+  - do: click
+    target: { role: button, name: Add members }
+    focus: { role: dialog }
+    caption: Click **Add members**.
+
+  - do: click
+    target: { text: Select a user or group, within: "[role=dialog]" }
+    focus: { css: "[data-radix-popper-content-wrapper]" }
+    caption: Groups are listed below people.
+
+  - do: type
+    target: { placeholder: "Search users and groups..." }
+    text: Mobile
+    duration: 1.6
+    caption: Search for the group.
+
+  - do: click
+    target: { text: Mobile squad, within: "[data-radix-popper-content-wrapper]" }
+    focus: { role: dialog }
+    caption: Pick **Mobile squad**.
+
+  - do: show
+    target: { text: "can track time on this project", exact: false, within: "[role=dialog]" }
+    highlight: { text: "can track time on this project", exact: false, within: "[role=dialog]" }
+    caption: A group gives access only. It carries no role or rate.
+    hold: 1
+
+  - do: click
+    target: { role: button, name: Add group, within: "[role=dialog]" }    # seen Nov 27, 2026
+    waitFor: { text: Mobile squad, within: "[role=tabpanel][data-state=active]" }
+    caption: Click **Add group**.
+
+  - do: show
+    target: { text: Mobile squad, within: "[role=tabpanel][data-state=active]" }
+    highlight: { text: Mobile squad, within: "[role=tabpanel][data-state=active]" }
+    caption: Everyone in it can now log time here.
+    hold: 1
+
+  # Clean up, not shown: delete the group (this also unlinks it from the project).
+  - do: goto
+    path: /team?tab=groups
+    waitFor: { label: Actions for Mobile squad }
+    hidden: true
+
+  - do: click
+    target: { label: Actions for Mobile squad }
+    hidden: true
+
+  - do: click
+    target: { role: menuitem, name: Delete }
+    hidden: true
+
+  - do: click
+    target: { css: "[role=alertdialog] button:has-text('Delete'), [role=dialog] button:has-text('Delete')", nth: -1 }   # waits until enabled
+    waitFor: { text: Mobile squad deleted }
+    hidden: true

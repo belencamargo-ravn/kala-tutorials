@@ -1,0 +1,102 @@
+# Kala tutorial: set a project's budget (Admin), from the wiki: Admin role, flow 4.
+# Same format as check-project-budget.yml; see README.md for every field.
+#
+# Before recording:
+#   - Records with your own Admin sign-in (no `account:`), from `npm run login`.
+#   - Recording CHANGES Dev: Parts Catalog API gets a $500,000 total revenue budget (it had ~$435k tracked on Nov 27, 2026;
+#     $40,000 showed 1089%) with 80% / 95%
+#     alert thresholds. On Nov 26, 2026 it had no budget ("No budget settings configured yet").
+#     It isn't undone: Kala has no "no budget" option, only Unlimited. Re-recording saves the same
+#     values again (fields are cleared before typing), so the video still works; only the first run
+#     starts from "no budget".
+#   - Shows the main path (Amount > total); Hours, Recurring and Unlimited are named in captions.
+#   - Seen on Dev as Admin, Nov 26, 2026 (dialog opened and closed, nothing saved): "Budget Settings"
+#     button in the project header; dialog "Budget Settings" with group "Budget Type" (Amount, Hours),
+#     switch "Unlimited budget", tabs "Total Budget", "Recurring", "Thresholds", field "Revenue Budget"
+#     (#budget-revenue), Cancel, Save. Thresholds fields and the toast "Budget settings saved" come from
+#     the repo's verify notes (project-budgets.md): "# check".
+
+title: Set a project's budget.
+eyebrow: Kala · Projects
+path: [Kala, Manage, Projects]
+tagline: Set it. Track it. Get warned.
+start: /tracker
+
+sections:
+  - { name: Open the project, short: Open }
+  - { name: Set the budget, short: Budget }
+  - { name: Set the alerts, short: Alerts }
+
+steps:
+  - section: Open the project
+    do: click
+    target: { role: link, name: Projects }
+    waitFor: { text: Parts Catalog API }
+    caption: Open **Projects** in the sidebar.
+
+  - do: click
+    target: { css: "a[data-testid^='list-item-']:has-text('Parts Catalog API')" }
+    waitFor: { role: button, name: Budget Settings }
+    caption: Open the project.
+
+  - section: Set the budget
+    do: click
+    target: { role: button, name: Budget Settings }
+    focus: { role: dialog }
+    caption: Click **Budget Settings**.
+
+  - do: show
+    target: { role: group, name: Budget Type }
+    highlight:
+      - { role: group, name: Budget Type }
+      - { role: switch, within: "[role=dialog]" }
+    caption: Budget in **Amount** or **Hours**, or go **Unlimited**.
+    hold: 1
+
+  - do: click
+    target: { role: button, name: Amount, within: "[role=dialog]" }
+    caption: Pick **Amount** for a money budget.
+    duration: 2
+
+  - do: show
+    target: { role: tab, name: Total Budget }
+    highlight:
+      - { role: tab, name: Total Budget }
+      - { role: tab, name: Recurring }
+    caption: A **Total Budget**, or a **Recurring** one per period.
+
+  - do: type
+    target: { css: "#budget-revenue" }
+    clear: true
+    text: "500000"
+    caption: Enter the **Revenue Budget** agreed with the client.
+
+  - section: Set the alerts
+    do: click
+    target: { role: tab, name: Thresholds }
+    waitFor: { label: Warning Threshold }                                  # check
+    caption: Open **Thresholds** for the alerts.
+
+  - do: type
+    target: { label: Warning Threshold }
+    clear: true
+    text: "80"
+    caption: Warn at 80% of the budget,
+
+  - do: type
+    target: { label: Danger Threshold }
+    clear: true
+    text: "95"
+    caption: and flag danger at 95%.
+
+  - do: click
+    target: { role: button, name: Save, within: "[role=dialog]" }
+    waitFor: { text: Budget settings saved }                               # check: the toast
+    focus: { css: "[data-sonner-toast]" }
+    caption: Click **Save**.
+
+  - do: show
+    target: { text: Budget Status }
+    highlight: { text: "$500,000", exact: false }                          # check: card reads "$x / $500,000.00 (n%)"
+    caption: The project now tracks spending against it.
+    hold: 1

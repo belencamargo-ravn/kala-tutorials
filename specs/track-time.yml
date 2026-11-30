@@ -1,0 +1,135 @@
+# Kala tutorial: tracking time (Member flow 1 in the wiki).
+# Each step: what to do in Kala, and the caption shown while it happens.
+#   do: click | type | key | wait | show | reload | goto     (show = no action, just point at something)
+#   target: how to find the element  -> {label: ...} (aria-label) | {role: button, name: ...} |
+#           {placeholder: ...} | {text: ...} | {css: ...}   + optional  within: "<css>"  and  nth: 0
+#   focus: element to pan to after the action (e.g. a dialog that opens)
+#   highlight: element to frame in gold after the action
+#   hidden: true  -> runs but isn't shown as its own beat (e.g. a reload)
+# Wrap words in **double asterisks** to show them in gold.
+
+title: Track your time.
+eyebrow: Kala · Time tracking
+path: [Kala, Track, Tracker]
+tagline: Start. Stop. Submit.
+start: /tracker
+account: member        # record as the Member saved by `npm run login -- --as member`
+
+# Before step 1 (or on its own: npm run prep specs/track-time.yml):
+#   1. Delete ALL of this person's unsubmitted entries, from earlier runs and Dev's demo data,
+#      so "Submit All" sends exactly this week.
+#   2. Fill their earlier days this week so it adds up to 40 h with the 1.5 h the video adds today.
+setup:
+  clearUnsubmitted: true
+  fillWeek:
+    weeksAgo: 0
+    totalHours: 40
+    reserveToday: 1.5
+    project: Patient Portal Redesign
+    replace: true
+
+sections:
+  - { name: Start the timer, short: Start }
+  - { name: Stop or add manually, short: Stop & save }
+  - { name: Submit for approval, short: Submit }
+
+steps:
+  - section: Start the timer
+    do: click
+    target: { role: link, name: Tracker }
+    caption: Open Kala and go to **Tracker**.
+
+  - do: type
+    target: { placeholder: What are you working on? }
+    text: Patient portal design review
+    press: Escape
+    caption: Type what you're working on.
+
+  - do: click
+    target: { label: Select project }
+    focus: { css: "[data-radix-popper-content-wrapper]" }
+    caption: Pick the **Project** it belongs to.
+
+  - do: click
+    target: { text: Patient Portal Redesign, within: "[data-radix-popper-content-wrapper]" }
+    highlight: { label: Billable }
+    caption: Billable projects turn on **$** by themselves.
+
+  - do: click
+    target: { label: Start timer, nth: 0 }
+    waitFor: { label: Stop timer }
+    caption: Press **Start**. The clock begins.
+
+  - do: wait
+    seconds: 15
+    target: { label: Stop timer }
+    caption: Work as usual. Kala keeps counting.
+
+  - section: Stop or add manually
+    do: click
+    target: { label: Stop timer }
+    caption: Done? Click **Stop**.
+
+  - do: show
+    target: { text: Patient portal design review }
+    caption: The entry is saved in today's list.
+
+  - do: click
+    target: { label: Manual mode }
+    caption: Forgot the timer? Switch to **Manual**.
+
+  - do: type
+    target: { placeholder: What have you done? }
+    text: Sprint planning
+    press: Escape
+    caption: Describe what you did,
+
+  - do: click
+    target: { label: Select project }
+
+  - do: click
+    target: { text: Patient Portal Redesign, within: "[data-radix-popper-content-wrapper]" }
+
+  - do: type
+    target: { label: Start time }
+    clear: true
+    text: "07:00"
+    press: Tab
+    caption: set the start and end times,
+
+  - do: type
+    target: { label: End time }
+    clear: true
+    text: "08:30"
+    press: Tab
+
+  - do: click
+    target: { label: Add time entry }
+    caption: then click **Add**.
+
+  # Workaround: Submit for approval stays disabled after adding entries until the page reloads.
+  - do: reload
+    hidden: true
+
+  - section: Submit for approval
+    do: show
+    target: { css: '[data-testid="tracker-v2-week-total"]' }
+    highlight: { css: '[data-testid="tracker-v2-week-total"]' }
+    caption: End of the week? Check your **WEEK TOTAL**.
+
+  - do: click
+    target: { label: Submit for approval }
+    focus: { role: dialog }
+    caption: Click **Submit for approval**.
+
+  - do: click
+    target: { role: button, name: Submit All, within: "[role=dialog]" }
+    caption: "**Submit All** sends every entry not yet submitted."
+
+  - do: show
+    target: { text: Patient portal design review }
+    caption: Submitted entries show a **pending** icon.
+
+  - do: show
+    wide: true
+    caption: A Team Manager or Admin reviews them next.

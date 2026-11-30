@@ -1,0 +1,166 @@
+# Kala tutorial: staff a project and set up its tasks (Project Manager), from the wiki: Project Manager
+# role, flow 3. Same format as check-project-budget.yml; see README.md for every field.
+#
+# Before recording:
+#   - Records as Orlo Hayes (`pm`), Project Manager of Patient Portal Redesign since Nov 20, 2026.
+#   - Recording CHANGES Dev data, then undoes it in hidden steps at the end:
+#       adds Kristi Jenkins (QA Engineer) to the project, adds the task "Release checklist",
+#       then deletes the task and removes Kristi again.
+#     If a run fails halfway, check the project's Assignments and Tasks tabs and remove them by hand
+#     (as Admin), or the next run adds a duplicate.
+#   - The video shows the main path only: add a person, add a task. Remove, unlink a group, edit and
+#     archive are named in captions, not clicked.
+#   - Seen on Dev as Admin, Nov 20, 2026 (dialogs opened and cancelled, nothing saved):
+#       - Assignments: "Add members" > dialog "Add members": "Select a user or group" (search
+#         "Search users and groups..."), Role (starts "No Role"; QA Engineer exists), "Billing Rate
+#         Override" (blank = member's default), button "Add Member". Each row has "Remove member".
+#       - Tasks: "Add Task" > dialog "Add Task": Name ("Enter task name"), URL ("https://..."),
+#         Description ("Optional task description"), Billable (switch), Billing Rate Override,
+#         Cost Rate Override (Admin; a PM may not see it), button "Add Task".
+#         Each task row has an "Actions" menu: Edit, Archive, Delete.
+#     "# check" marks what wasn't seen as a PM. Delete task and Remove member ask with the browser's own
+#     confirm() pop-up (ProjectTasksCard.tsx, ProjectAssignmentsTab.tsx); the cleanup uses acceptConfirm.
+
+title: Staff a project and set up its tasks.
+eyebrow: Kala · Projects
+path: [Kala, Manage, Projects]
+tagline: Right people. Right tasks.
+start: /tracker
+account: pm
+
+sections:
+  - { name: Open your project, short: Open }
+  - { name: Add people, short: People }
+  - { name: Add a task, short: Tasks }
+
+steps:
+  - section: Open your project
+    do: click
+    target: { role: link, name: Projects }
+    waitFor: { text: Patient Portal Redesign }
+    caption: Open **Projects** in the sidebar.
+
+  - do: click
+    target: { css: "a[data-testid^='list-item-']:has-text('Patient Portal Redesign')" }
+    waitFor: { role: tab, name: Assignments }
+    caption: Open a project you manage.
+
+  - section: Add people
+    do: click
+    target: { role: tab, name: Assignments }
+    waitFor: { role: button, name: Add members }
+    caption: Open the **Assignments** tab.
+
+  - do: show
+    target: { css: "[role=tabpanel][data-state=active] table", nth: 0 }
+    highlight: { css: "[role=tabpanel][data-state=active] table", nth: 0 }
+    caption: See who's on it, with their role and billing rate.
+    hold: 1
+
+  - do: click
+    target: { role: button, name: Add members }
+    focus: { role: dialog }
+    caption: Click **Add members**.
+
+  - do: click
+    target: { text: Select a user or group, within: "[role=dialog]" }
+    focus: { css: "[data-radix-popper-content-wrapper]" }
+    caption: Pick a person, or a whole group.
+
+  - do: type
+    target: { placeholder: "Search users and groups..." }
+    text: Kristi
+    duration: 1.6
+    caption: Search by name.
+
+  - do: click
+    target: { text: Kristi Jenkins, within: "[data-radix-popper-content-wrapper]" }
+    focus: { role: dialog }
+    caption: Choose **Kristi Jenkins**.
+
+  - do: click
+    target: { text: No Role, within: "[role=dialog]" }
+    focus: { css: "[data-radix-popper-content-wrapper]" }
+    caption: Give them a **Role** on this project.
+
+  - do: click
+    target: { role: option, name: QA Engineer }
+    highlight: { text: "Leave blank to use the member's default billing rate.", within: "[role=dialog]" }
+    caption: Leave the rate blank to use their default.
+
+  - do: click
+    target: { role: button, name: Add Member, within: "[role=dialog]" }
+    waitFor: { css: "[role=tabpanel][data-state=active] tr:has-text('Kristi Jenkins')" }
+    caption: Click **Add Member**.
+
+  - do: show
+    target: { css: "[role=tabpanel][data-state=active] tr:has-text('Kristi Jenkins')" }
+    highlight: { css: "[role=tabpanel][data-state=active] tr:has-text('Kristi Jenkins')" }
+    caption: She's on the project. **Remove member** takes her off.
+    hold: 1
+
+  - section: Add a task
+    do: click
+    target: { role: tab, name: Tasks }
+    waitFor: { role: button, name: Add Task }
+    caption: Open the **Tasks** tab.
+
+  - do: click
+    target: { role: button, name: Add Task }
+    focus: { role: dialog }
+    caption: Click **Add Task**.
+
+  - do: type
+    target: { placeholder: Enter task name }
+    text: Release checklist
+    caption: Give it a **Name**.
+
+  - do: type
+    target: { placeholder: "https://..." }
+    text: https://tracker.example.com/PPR-42
+    caption: Link it to your tracker in **URL**.
+
+  - do: type
+    target: { placeholder: Optional task description }
+    text: Steps to check before each release
+    caption: Add a **Description** if it helps.
+
+  - do: show
+    target: { role: switch, within: "[role=dialog]" }
+    highlight: { role: switch, within: "[role=dialog]" }
+    caption: Choose whether it's **Billable**.
+
+  - do: click
+    target: { role: button, name: Add Task, within: "[role=dialog]" }
+    waitFor: { css: "[role=tabpanel][data-state=active] tr:has-text('Release checklist')" }
+    caption: Click **Add Task**.
+
+  - do: show
+    target: { css: "[role=tabpanel][data-state=active] tr:has-text('Release checklist')" }
+    highlight:
+      - { css: "[role=tabpanel][data-state=active] tr:has-text('Release checklist')" }
+    caption: Edit, archive or delete it from **Actions**.
+    hold: 1
+
+  # Clean up, not shown: delete the task, then take Kristi off the project. Both ask with the browser's
+  # own confirm() pop-up, so `acceptConfirm: true` answers OK (see README).
+  - do: click
+    target: { css: "[role=tabpanel][data-state=active] tr:has-text('Release checklist') button[aria-label=Actions]" }
+    hidden: true
+
+  - do: click
+    target: { role: menuitem, name: Delete }
+    acceptConfirm: true
+    hidden: true
+    settleMs: 1500
+
+  - do: click
+    target: { role: tab, name: Assignments }
+    waitFor: { css: "[role=tabpanel][data-state=active] tr:has-text('Kristi Jenkins')" }
+    hidden: true
+
+  - do: click
+    target: { css: "[role=tabpanel][data-state=active] tr:has-text('Kristi Jenkins') button[aria-label='Remove member']" }
+    acceptConfirm: true
+    hidden: true
+    settleMs: 1500

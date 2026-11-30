@@ -1,0 +1,128 @@
+# Kala tutorial: set up a client and a project (Admin), from the wiki: Admin role, flow 9.
+# Same format as set-up-time-off.yml; see README.md for every field.
+#
+# Before recording:
+#   - Records with your own Admin sign-in (no `account:`), from `npm run login`.
+#   - Recording CHANGES Dev: creates the client "Harborline Logistics (demo)" ($140/h billing, $60/h
+#     cost) and the project "Fleet Portal (demo)" for it. They're deleted BY NAME only, through
+#     `setup:` (project first, then client): at the start of the next run, or right after recording
+#     with `npm run prep specs/set-up-client-and-project.yml`. Nobody logs time on them, so Kala
+#     allows the delete.
+#   - Shows the main path. Client Billing Settings (one invoice per project or per client, payment
+#     terms, CC, time report) and the project's budget, role rates and people are named in captions:
+#     set-project-budget.yml and staff-project-and-tasks.yml show those.
+#   - Seen Nov 27, 2026: the "Create new Project" form has Project Name, Status (Active), Client (shows
+#     "None"), Color, Public (on), Billable by Default (on), Billable Rate (hint "50.00"). Matches the wiki.
+#   - Labels from src/locales/en.json (develop): Clients "Add", dialog "Create new Client" ("Enter
+#     client name", "Default billing rate", "Default cost rate", "Create Client"); Projects "Add",
+#     dialog "Create new Project" ("Enter project name", "Select a client", "Search clients...",
+#     "Public", "Create Project"). Not seen on screen: "# check".
+
+title: Set up a client and a project.
+eyebrow: Kala · Clients
+path: [Kala, Manage, Clients]
+tagline: New client. New project. Ready to track.
+start: /tracker
+
+setup:
+  removeProject: Fleet Portal (demo)
+  removeClient: Harborline Logistics (demo)
+
+sections:
+  - { name: Add the client, short: Client }
+  - { name: Add the project, short: Project }
+
+steps:
+  - section: Add the client
+    do: click
+    target: { role: link, name: Clients }
+    waitFor: { role: button, name: Add }
+    caption: Open **Clients** in the sidebar.
+
+  - do: click
+    target: { role: button, name: Add }
+    focus: { role: dialog }
+    caption: Click **Add**.
+
+  - do: type
+    target: { placeholder: Enter client name }
+    text: Harborline Logistics (demo)
+    caption: Enter the **Client Name**.
+
+  - do: type
+    target: { placeholder: "0.00", within: "[role=dialog]", nth: 0 }      # label isn't linked (seen Nov 27, 2026)
+    text: "140"
+    caption: Set the **Default billing rate**,
+
+  - do: type
+    target: { placeholder: "0.00", within: "[role=dialog]", nth: 1 }
+    text: "60"
+    caption: and the **Default cost rate**.
+
+  - do: click
+    target: { role: button, name: Create Client, within: "[role=dialog]" }
+    waitFor: { text: Harborline Logistics (demo) }
+    caption: Click **Create Client**.
+
+  - do: show
+    target: { text: Harborline Logistics (demo) }
+    highlight: { text: Harborline Logistics (demo) }
+    caption: Open it later for **Billing Settings** and invoices.
+    hold: 1
+
+  - section: Add the project
+    do: click
+    target: { role: link, name: Projects }
+    waitFor: { role: button, name: Add }
+    caption: Now open **Projects**.
+
+  - do: click
+    target: { role: button, name: Add }
+    focus: { role: dialog }
+    caption: Click **Add**.
+
+  - do: type
+    target: { placeholder: Enter project name }
+    text: Fleet Portal (demo)
+    caption: Enter the **Project Name**.
+
+  - do: click
+    target: { css: "[role=dialog] [role=combobox]:has-text('None')" }    # the Client box shows "None"
+    focus: { css: "[data-radix-popper-content-wrapper]" }
+    caption: Pick its **Client**.
+
+  - do: type
+    target: { placeholder: "Search clients..." }
+    text: Harborline
+    duration: 1.6
+    caption: Search by name.
+
+  - do: click
+    target: { text: Harborline Logistics (demo), within: "[data-radix-popper-content-wrapper]" }
+    focus: { role: dialog }
+    caption: Choose **Harborline Logistics (demo)**.
+
+  - do: show
+    target: { text: Public, exact: true, within: "[role=dialog]" }
+    highlight:
+      - { text: Public, exact: true, within: "[role=dialog]" }
+      - { text: Billable by Default, within: "[role=dialog]" }
+    caption: "**Public** and **Billable by Default** start on."
+
+  - do: type
+    target: { placeholder: "50.00", within: "[role=dialog]" }
+    clear: true
+    text: "140"
+    caption: Set its **Billable Rate** per hour.
+
+  - do: click
+    target: { role: button, name: Create Project, within: "[role=dialog]" }
+    waitFor: { text: Fleet Portal (demo) }
+    caption: Click **Create Project**.
+
+  - do: show
+    wide: true
+    target: { text: Fleet Portal (demo) }
+    highlight: { text: Fleet Portal (demo) }
+    caption: Next, set its budget, role rates and people.
+    hold: 1

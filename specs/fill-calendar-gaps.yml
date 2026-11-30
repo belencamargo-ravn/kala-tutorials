@@ -1,0 +1,119 @@
+# Kala tutorial: find and fill gaps in the Calendar (Member), from the wiki: Member role, flow 5.
+# Same format as track-time.yml; see README.md for every field.
+#
+# Before recording:
+#   - Records as a Member, through impersonation: `npm run login -- --as member` (Carrie Stoltenberg).
+#   - Record after 10 AM in CARRIE's Kala timezone (America/Denver: 2 h behind La Paz, so after noon
+#     La Paz): the video logs 09:00 on TODAY. Today,
+#     not an older day: Dev locks entries after 6 days (Settings > Workspace, seen Nov 27, 2026).
+#   - Recording CHANGES Dev, then undoes it: adds "Sprint retro notes" on Patient Portal Redesign at
+#     09:00 today, then deletes it in hidden steps (by description). No `setup:` on purpose: on
+#     Nov 27, 2026 `clearUnsubmitted` also deleted 22 old Oct 5-8 seed entries of Carrie's.
+#   - Labels from src/locales/en.json (CalendarV2, TimeEntryModal, develop, Nov 27, 2026): views Day /
+#     Week / Month, Today, Tracked, Billable, Daily target, "Where the day went", "Untracked gaps",
+#     empty slots labelled "Log time on {date} at {time}", delete confirm "Delete time entry?" > "Delete".
+#     The time format inside the slot label, and the form that opens from an empty slot, weren't seen
+#     on screen: "# check". The project picker is the same as track-time.yml's ("Select project").
+
+title: Find and fill gaps in the Calendar.
+eyebrow: Kala · Calendar
+path: [Kala, Track, Calendar]
+tagline: See the gaps. Fill them in.
+start: /tracker
+account: member
+
+sections:
+  - { name: Open the Calendar, short: Open }
+  - { name: Find the gaps, short: Gaps }
+  - { name: Fill one in, short: Fill }
+
+steps:
+  - section: Open the Calendar
+    do: click
+    target: { role: link, name: Calendar }
+    waitFor: { role: button, name: Today }
+    caption: Open **Calendar** in the sidebar.
+
+  - do: click
+    target: { text: Month, exact: true }                                   # segmented Day/Week/Month switch in the header
+    caption: "**Month** shows your whole month at a glance."
+
+  - do: click
+    target: { text: Week, exact: true }
+    caption: "**Week** shows each day on a time grid."
+
+  - do: click
+    target: { text: Day, exact: true }
+    waitFor: { text: Where the day went }
+    caption: "**Day** shows one day in detail."
+
+  - do: click
+    target: { role: button, name: Today }
+    waitFor: { text: Where the day went }
+    caption: Jump to **Today**, or use Previous and Next.
+    duration: 2
+
+  - section: Find the gaps
+    do: show
+    target: { text: Tracked, exact: true }
+    highlight:
+      - { text: Tracked, exact: true }
+      - { text: Daily target }
+    caption: Compare **Tracked** with your **Daily target**.
+
+  - do: show
+    target: { text: Where the day went }
+    highlight:
+      - { text: Where the day went }
+      - { text: Untracked gaps }
+    caption: "**Untracked gaps** shows the time you haven't logged."
+    hold: 1
+
+  - section: Fill one in
+    do: click
+    target: { css: "[aria-label^='Log time on'][aria-label*='09:00']", nth: 0 }   # 24-hour grid; 09:00 slot today
+    focus: { role: dialog }
+    caption: Click an empty spot at the time you worked.
+
+  - do: type
+    target: { placeholder: "What was worked on?" }                         # "Add Time Entry" dialog, seen Nov 27, 2026
+    text: Sprint retro notes
+    caption: Say what you worked on,
+
+  - do: click
+    target: { text: Select a project, within: "[role=dialog]" }
+    focus: { css: "[data-radix-popper-content-wrapper]" }
+    caption: pick the **Project**,
+
+  - do: click
+    target: { text: Patient Portal Redesign, within: "[data-radix-popper-content-wrapper]" }
+    focus: { role: dialog }
+    caption: like **Patient Portal Redesign**.
+
+  - do: show
+    target: { text: Start Time, within: "[role=dialog]" }
+    highlight:
+      - { text: Start Time, within: "[role=dialog]" }
+      - { text: Duration, within: "[role=dialog]" }
+    caption: Start and end come from the spot you clicked.
+
+  - do: click
+    target: { role: button, name: Create Entry, within: "[role=dialog]" }
+    waitFor: { text: Sprint retro notes }
+    caption: Click **Create Entry**. It shows up on the grid.
+    hold: 1
+
+  # Clean up, not shown: delete the demo entry, by its description.
+  - do: click
+    target: { text: Sprint retro notes }
+    focus: { role: dialog }
+    hidden: true
+
+  - do: click
+    target: { role: button, name: Delete, within: "[role=dialog]" }
+    acceptConfirm: true
+    hidden: true
+
+  - do: click
+    target: { role: button, name: Delete, within: "[role=alertdialog]" }
+    hidden: true

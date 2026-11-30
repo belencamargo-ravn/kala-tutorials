@@ -1,0 +1,119 @@
+# Kala tutorial: requesting time off (Member).
+# Same format as track-time.yml; see README.md for every field.
+#
+# Before recording:
+#   - Records as a Member, through impersonation: run `npm run login -- --as member` once and
+#     impersonate a Member (Settings > Members > Impersonate). The red bar is hidden in the video.
+#   - `setup:` below (also on its own: npm run prep specs/request-time-off.yml) cancels their requests
+#     on these dates from earlier runs and tops their Vacation balance up to 40 h, so Submit isn't greyed out.
+#   - Near the end, a hidden step approves the request with your own Admin sign-in (`npm run login`),
+#     so the video can show what an approved request looks like to the Member.
+#   - The dates must be later THIS month: the Requests list only shows "This Month", so a request
+#     in another month never appears there and the last step times out. When you re-record in a
+#     later month, change the two calendar dates (same "Monday, November 23rd, 2026" style) and
+#     the "Nov 23 - Nov 25, 2026" text (how the Period column writes it) in the last two steps.
+
+title: Request time off.
+eyebrow: Kala · Time off
+path: [Kala, Track, Time Off]
+tagline: Pick. Request. Approved.
+start: /tracker
+account: member        # record as the Member saved by `npm run login -- --as member`
+
+setup:
+  # cancels this person's pending requests, plus any approved one on the video's dates (from the approve video)
+  cancelTimeOffRequests: { from: 2026-11-23, to: 2026-11-25 }
+  timeOffBalance:
+    policy: Vacation
+    atLeastHours: 40
+
+sections:
+  - { name: Open the request, short: Open }
+  - { name: Choose policy and dates, short: Dates }
+  - { name: Send it for approval, short: Submit }
+  - { name: Once it's approved, short: Approved }
+
+steps:
+  - section: Open the request
+    do: click
+    target: { role: link, name: Time Off }          # check: sidebar link name
+    waitFor: { role: button, name: Request }
+    caption: Go to **Time Off** in the sidebar.
+
+  - do: show
+    target: { role: tab, name: Requests }
+    caption: Your requests and their status live here.
+
+  - do: click
+    target: { role: button, name: Request }
+    focus: { role: dialog }
+    caption: Click **Request** to start a new one.
+
+  - section: Choose policy and dates
+    do: click
+    target: { role: combobox, within: "[role=dialog]" }
+    focus: { role: listbox }
+    caption: Choose the **Time Off Policy**.
+
+  - do: click
+    target: { role: option, name: Vacation }
+    caption: Pick **Vacation**, or **Sick Leave** if you're unwell.
+
+  # The three date clicks are kept short (duration: seconds) so picking dates feels quick.
+  - do: click
+    target: { role: button, name: Select dates }
+    focus: { css: "[data-radix-popper-content-wrapper]" }
+    caption: Pick your **Date** in the calendar.
+    duration: 2
+
+  - do: click
+    target: { role: button, name: "Monday, November 23rd, 2026", within: "[data-radix-popper-content-wrapper]" }
+    caption: First day off,
+    duration: 1.2
+
+  - do: click
+    target: { role: button, name: "Wednesday, November 25th, 2026", within: "[data-radix-popper-content-wrapper]" }
+    caption: then the last one.
+    duration: 1.6
+
+  - do: type
+    target: { placeholder: Add a note (optional) }
+    text: Family trip, back on Thursday
+    caption: Add a **Note** for your manager if you like.
+
+  - do: show
+    target: { text: "Total:3 days" }
+    highlight:                                        # one gold frame around both: the total and the balance box
+      - { text: "Total:3 days" }
+      - { css: 'div.rounded-md.border:has-text("Available balance:")', within: "[role=dialog]" }
+    caption: Kala counts the days and checks your **balance**.
+
+  - section: Send it for approval
+    do: click
+    target: { role: button, name: Submit, within: "[role=dialog]" }
+    waitFor: { text: "Nov 23 - Nov 25, 2026" }   # the new row's Period column
+    focus: { css: "[data-sonner-toast]" }        # zoom in on the "submitted successfully" message
+    caption: Hit **Submit**. It goes to your manager.
+
+  - do: show
+    wide: true                                   # zoom back out to the whole list
+    target: { text: "Nov 23 - Nov 25, 2026" }
+    highlight:                                   # frame the dates and the Pending status together
+      - { text: "Nov 23 - Nov 25, 2026" }
+      - { text: Pending, within: tbody }
+    caption: It stays **Pending** until it's approved.
+    hold: 1
+
+  # Behind the scenes: approve it with your own Admin sign-in (not shown), then reload.
+  - do: approveTimeOff
+    hidden: true
+
+  - section: Once it's approved
+    do: show
+    wide: true
+    target: { text: "Nov 23 - Nov 25, 2026" }
+    highlight:
+      - { text: "Nov 23 - Nov 25, 2026" }
+      - { text: Approved, within: tbody }
+    caption: When your manager approves it, it turns **Approved**.
+    hold: 1

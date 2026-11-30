@@ -1,0 +1,146 @@
+# Kala tutorial: set up time off (Admin), from the wiki: Admin role, flow 8.
+# Same format as set-up-a-group.yml; see README.md for every field.
+#
+# Before recording:
+#   - Records with your own Admin sign-in (no `account:`), from `npm run login`.
+#   - Recording CHANGES Dev: creates the policy "Parental Leave (demo)" for Kristi Jenkins and Willard
+#     Carroll (days, requires approval) and gives Kristi a 40 h starting balance. It is deleted BY NAME
+#     only, through `setup:` (removeTimeOffPolicy): at the start of the next run, or right after
+#     recording with `npm run prep specs/set-up-time-off.yml`.
+#     No UI cleanup on purpose: policy rows' "..." menus have no name, and a guessed selector picked
+#     Vacation's menu on Nov 27, 2026 (Kala refused the delete because Vacation has requests).
+#   - Time off is already enabled on Dev, so the video points at "Enable Time Off" without toggling it.
+#   - Not clicked: notifications, expiry/accrual/negative balance/half days/auto entries (named in a
+#     caption), and holidays (pointed at: "Add Holiday").
+#   - Conflict with the wiki: the wiki says "Keep Requires approval on", but "Requires approval" is OFF
+#     by default in the Create Policy dialog (seen Nov 27, 2026). The video turns it on.
+#   - Labels from the repo's verify notes (time-off-settings.md): Settings > Time Off ("Time Off
+#     Settings"), switch "Enable Time Off", "Add Policy" > dialog "Create Policy" (textbox "Policy
+#     Name", assignee combobox "Select assignees", radios Days/Hours, "Requires approval" = the
+#     dialog's first switch, no name), "Create", toast "Policy created successfully"; Time Off >
+#     Balance tab (policy combobox, a row per assignee with "Add") > alertdialog "Adjust Balance"
+#     (spinbutton "Adjustment Amount (hours)", textbox "Reason", "Continue") > "Confirm Adjustment"
+#     ("Confirm"), toast "Balance adjusted successfully". Delete has no confirmation. "# check" = not
+#     seen on screen.
+
+title: Set up time off.
+eyebrow: Kala · Settings
+path: [Kala, Settings, Time Off]
+tagline: Policies. Balances. Ready to request.
+start: /settings/time-off
+
+setup:
+  removeTimeOffPolicy: Parental Leave (demo)
+
+sections:
+  - { name: Turn time off on, short: Enable }
+  - { name: Add a policy, short: Policy }
+  - { name: Set starting balances, short: Balances }
+
+steps:
+  - section: Turn time off on
+    do: show
+    target: { role: switch, name: Enable Time Off }
+    highlight: { role: switch, name: Enable Time Off }
+    caption: In **Settings › Time Off**, turn on **Enable Time Off**.
+
+  - section: Add a policy
+    do: click
+    target: { role: button, name: Add Policy }
+    focus: { role: dialog }
+    caption: Click **Add Policy**.
+
+  - do: type
+    target: { placeholder: "e.g., Vacation, Sick Leave" }              # seen Nov 27, 2026
+    text: Parental Leave (demo)
+    caption: Give it a **Policy Name**.
+
+  - do: click
+    target: { text: Select assignees, within: "[role=dialog]" }          # seen Nov 27, 2026
+    focus: { css: "[data-radix-popper-content-wrapper]" }
+    caption: Pick who it applies to,
+
+  - do: click
+    target: { role: checkbox, name: Kristi Jenkins }
+    duration: 1.4
+    caption: one person
+  
+  - do: click
+    target: { role: checkbox, name: Willard Carroll }
+    duration: 1.4
+    caption: or many.
+
+  - do: key
+    key: Escape
+    hidden: true
+
+  - do: click
+    target: { text: Days, exact: true, within: "[role=dialog]" }          # Days is selected by default
+    caption: Count it in **Days** or **Hours**.
+
+  - do: click
+    target: { role: switch, within: "[role=dialog]", nth: 0 }              # "Requires approval": no accessible name
+    highlight: { text: Requires approval, within: "[role=dialog]" }
+    caption: Turn on **Requires approval** so managers decide.
+
+  - do: show
+    target: { role: button, name: Create, within: "[role=dialog]" }
+    highlight: { role: dialog }
+    caption: Also set expiry, accrual and half days here.
+
+  - do: click
+    target: { role: button, name: Create, within: "[role=dialog]" }
+    waitFor: { text: Parental Leave (demo) }
+    focus: { css: "[data-sonner-toast]" }
+    caption: Click **Create**.
+
+  - do: show
+    target: { text: Parental Leave (demo) }
+    highlight:
+      - { text: Parental Leave (demo) }
+      - { role: button, name: Add Holiday }
+    caption: Your policy is listed. Add **Holidays** the same way.
+    hold: 1
+
+  - section: Set starting balances
+    do: goto
+    path: /time-off?tab=balance
+    waitFor: { text: Available }
+    caption: Now open **Time Off › Balance**.
+
+  - do: click
+    target: { role: combobox, within: main, nth: 0 }                       # check: the policy picker
+    focus: { css: "[data-radix-popper-content-wrapper]" }
+    caption: Pick the policy.
+
+  - do: click
+    target: { role: option, name: Parental Leave (demo) }
+    waitFor: { css: "tr:has-text('Kristi Jenkins')" }
+    caption: Everyone starts at **0**.
+
+  - do: click
+    target: { role: button, name: Add, within: "tr:has-text('Kristi Jenkins')" }
+    focus: { role: alertdialog }
+    caption: Click **Add** to set a starting balance.
+
+  - do: type
+    target: { label: Adjustment Amount (hours) }
+    text: "40"
+    caption: Enter it in **hours**, even for a days policy.
+
+  - do: type
+    target: { label: Reason }
+    text: Starting balance
+    caption: Add a **Reason**.
+
+  - do: click
+    target: { role: button, name: Continue, within: "[role=alertdialog]" }
+    focus: { role: alertdialog }
+    caption: Click **Continue**,
+
+  - do: click
+    target: { role: button, name: Confirm, within: "[role=alertdialog]" }
+    waitFor: { text: Balance adjusted successfully }
+    focus: { css: "tr:has-text('Kristi Jenkins')" }
+    caption: then **Confirm**. Kristi now has 40 h.
+    hold: 1

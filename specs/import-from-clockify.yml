@@ -1,0 +1,129 @@
+# Kala tutorial: import your Clockify workspace (Admin), from the wiki: "Switch from Clockify", flows 1
+# and 2. Same format as connect-slack.yml; see README.md for every field.
+#
+# Before recording:
+#   - Records with your own Admin sign-in (no `account:`), from `npm run login`.
+#   - USE A DEMO CLOCKIFY WORKSPACE, NEVER RAVN'S REAL ONE: the import brings in rates, pay and client
+#     names, and they would show in the video and land in Dev. A free Clockify workspace with a few
+#     made-up clients, projects, people and one month of entries is enough.
+#   - The API key must belong to an Owner or Admin of that demo workspace, on Clockify's global servers
+#     (not EU/USA/UK/Australia). Set it in PowerShell before recording, so it never sits in this file:
+#         $env:CLOCKIFY_API_KEY="<the demo workspace key>"
+#     Kala shows the key masked (dots); the recorder never prints it.
+#   - Set the demo workspace's name below (`DEMO WORKSPACE`), and pick a month that has entries in it
+#     (the dates below are October 2026).
+#   - Recording CHANGES Dev: it imports the demo workspace into the organization you're signed in to
+#     (clients, projects, members, entries). Ask Erick which Dev organization to use, or clean up after:
+#     Settings > Developer > Clockify Import has tools to remove imported data   # check
+#   - "Send invitations" is pointed at, never clicked: it would email every imported demo person.
+#   - Labels from src/locales/en.json (Settings.import.clockify, develop, Nov 30, 2026): "Import Data",
+#     "Import from Clockify", "API Key", "Clockify Settings", "Validate", "Workspace", "Continue",
+#     "Start Date", "End Date", "Create members for users not in Kala", "Fits", "Start import",
+#     "Import finished", "View summary", "Rejected records", "Check against Clockify",
+#     "Matches Clockify", "Send invitations". The route is /settings/import (Settings sidebar, Admins).
+#     The run screen and summary weren't seen on screen: "# check".
+
+title: Switch from Clockify.
+eyebrow: Kala · Import
+path: [Kala, Settings, Import]
+tagline: Bring your hours. Keep every cent.
+start: /settings/import
+
+sections:
+  - { name: Connect Clockify, short: Connect }
+  - { name: Pick what to import, short: Import }
+  - { name: Check the result, short: Check }
+
+steps:
+  - section: Connect Clockify
+    do: show
+    target: { text: Import from Clockify }
+    highlight: { text: Import from Clockify }
+    caption: In **Settings › Import**, bring Clockify into Kala.
+
+  - do: show
+    target: { role: link, name: Clockify Settings }                       # check: may be a plain link
+    highlight: { role: link, name: Clockify Settings }
+    caption: Copy your API key from **Clockify Settings**.
+
+  - do: type
+    target: { label: API Key }
+    text: { env: CLOCKIFY_API_KEY }
+    caption: Paste it here. Use an **Owner or Admin** key.
+
+  - do: click
+    target: { role: button, name: Validate }
+    waitFor: { text: API key validated successfully, exact: false }
+    caption: Click **Validate**.
+
+  - do: click
+    target: { label: Workspace }
+    focus: { css: "[data-radix-popper-content-wrapper]" }
+    caption: Pick your **Workspace**,
+
+  - do: click
+    target: { text: DEMO WORKSPACE, within: "[data-radix-popper-content-wrapper]" }   # set the name
+    caption: the one you're moving to Kala.
+
+  - do: click
+    target: { role: button, name: Continue }
+    waitFor: { label: Start Date }
+    caption: Then click **Continue**.
+
+  - section: Pick what to import
+    do: type
+    target: { label: Start Date }
+    text: "10012026"                                                       # check: typed as mm/dd/yyyy
+    caption: Pick the **Start Date**,
+
+  - do: type
+    target: { label: End Date }
+    text: "10312026"                                                       # check
+    caption: and the **End Date** of the hours to bring.
+
+  - do: show
+    target: { text: Create members for users not in Kala }
+    highlight: { text: Create members for users not in Kala }
+    caption: Keep this on to bring your whole team.
+
+  - do: show
+    target: { text: Fits, exact: true }                                    # check: the seat badge
+    highlight: { text: Fits, exact: true }
+    caption: Kala checks you have enough **seats** first.
+
+  - do: click
+    target: { role: button, name: Start import }
+    waitFor: { text: Importing, exact: false }                             # check: run title
+    caption: Click **Start import**.
+
+  - do: show
+    wide: true
+    caption: It goes month by month. You can leave the page.
+    hold: 1
+
+  - do: wait
+    seconds: 90                                                            # check: one demo month
+    hidden: true
+    waitFor: { text: Import finished }
+
+  - section: Check the result
+    do: click
+    target: { role: button, name: View summary }                           # check
+    waitFor: { text: Check against Clockify }
+    caption: When it's done, open the **summary**.
+
+  - do: show
+    target: { text: Rejected records }
+    highlight: { text: Rejected records }
+    caption: "**Rejected records** lists anything left out, and why."
+
+  - do: show
+    target: { text: Check against Clockify }
+    highlight: { text: Check against Clockify }
+    caption: Kala checks every total against Clockify's.
+
+  - do: show
+    target: { role: button, name: Send invitations }
+    highlight: { role: button, name: Send invitations }
+    caption: Then **Send invitations** to your team.
+    hold: 1

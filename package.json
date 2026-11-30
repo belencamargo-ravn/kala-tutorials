@@ -1,0 +1,21 @@
+{
+  "name": "kala-tutorials",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Record Kala flows and render them as Ravn-branded tutorial videos.",
+  "scripts": {
+    "setup": "npx playwright install chromium",
+    "login": "node scripts/login.mjs",
+    "prep": "node scripts/prep.mjs",
+    "record": "node scripts/record.mjs",
+    "render": "node scripts/render.mjs",
+    "tutorial": "node scripts/tutorial.mjs",
+    "check": "node scripts/check.mjs"
+  },
+  "dependencies": {
+    "playwright": "1.48.2",
+    "yaml": "2.6.0",
+    "ffmpeg-static": "5.2.0"
+  }
+}

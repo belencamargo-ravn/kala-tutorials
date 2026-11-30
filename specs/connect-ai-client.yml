@@ -1,0 +1,88 @@
+# Kala tutorial: connect an AI client and track time by chatting (any role), from the wiki: Member
+# role, flow 6. Same format as set-up-your-organization.yml; see README.md for every field.
+#
+# Before recording:
+#   - Records with your own sign-in (no `account:`), from `npm run login`: you connected "Kala dev" to
+#     Claude on Nov 6, 2026, so the "Connected clients" list has a row to test and point at. Kala MCP
+#     only touches your own time, for every role, so the Admin view looks like a Member's here.
+#   - The Claude side (add the connector, sign in, chat) happens in Claude, which the recorder can't
+#     drive. Instead the video zooms into the Claude card's own step-by-step text on this page.
+#     For the chat itself, record a short clip in Claude by hand and add it after this video, or link
+#     the wiki page "Kala MCP: connect an AI client".
+#   - Changes nothing: Copy URL only copies; Test connection only checks; Revoke is pointed at, never
+#     clicked.
+#   - Labels from src/locales/en.json (Settings.connections, develop, Nov 27, 2026): "Connections",
+#     "Copy URL", card "Claude (Desktop & claude.ai)" with its 4 steps, "Connect as", "Connected
+#     clients", "Test connection", "Your MCP server is reachable and your account can use it.",
+#     "Revoke". The route is from the Settings sidebar (AI Clients > /settings/connections, Nov 20).
+#     "# check" = not seen on screen.
+
+title: Track time by chatting with Claude.
+eyebrow: Kala · AI Clients
+path: [Kala, Settings, AI Clients]
+tagline: Just ask. Kala logs it.
+start: /settings/connections
+
+sections:
+  - { name: Copy Kala's link, short: Link }
+  - { name: Add it in Claude, short: Claude }
+  - { name: Check your connection, short: Check }
+
+steps:
+  - section: Copy Kala's link
+    do: show
+    target: { text: Connections, exact: true }
+    highlight: { text: "there's no token to paste", exact: false }       # check
+    caption: In **Settings › AI Clients**, connect Claude to Kala.
+
+  - do: show
+    target: { text: Claude (Desktop & claude.ai) }
+    highlight: { text: Claude (Desktop & claude.ai) }
+    caption: Use the **Claude** card. ChatGPT works too.
+
+  - do: click
+    target: { label: Copy URL }                                            # check: icon button
+    caption: Click **Copy URL** to copy the server link.
+
+  - section: Add it in Claude
+    do: show
+    target: { text: "go to Customize", exact: false }
+    highlight: { text: "go to Customize", exact: false }
+    caption: In Claude, add a **custom connector**,
+
+  - do: show
+    target: { text: "Paste the server URL above", exact: false }
+    highlight: { text: "Paste the server URL above", exact: false }
+    caption: paste the link and click **Add**,
+
+  - do: show
+    target: { text: "Sign in to Kala in the browser", exact: false, nth: 0 }
+    highlight: { text: "Sign in to Kala in the browser", exact: false, nth: 0 }
+    caption: and sign in to Kala. No token needed.
+
+  - do: show
+    target: { text: "Turn Kala on for a chat", exact: false }
+    highlight: { text: "Turn Kala on for a chat", exact: false }
+    caption: 'Then turn Kala on in a chat and ask: "Start a timer".'
+    hold: 1
+
+  - section: Check your connection
+    do: show
+    target: { text: Connected clients }
+    highlight: { text: Connected clients }
+    caption: Your connections are listed here.
+
+  - do: click
+    target: { role: button, name: Test connection, nth: 0 }                # check: needs a connection
+    waitFor: { text: "Your MCP server is reachable", exact: false }
+    caption: "**Test connection** checks it works."
+
+  - do: show
+    target: { role: button, name: Revoke, nth: 0 }
+    highlight: { role: button, name: Revoke, nth: 0 }
+    caption: "**Revoke** disconnects it anytime."
+
+  - do: show
+    wide: true
+    caption: Claude only sees and logs your own time.
+    hold: 1

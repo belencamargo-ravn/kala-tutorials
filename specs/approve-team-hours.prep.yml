@@ -1,0 +1,32 @@
+# Prep for approve-team-hours.yml: NOT a video. Run it with `npm run record`, never `npm run tutorial`.
+#
+#   npm run record specs/approve-team-hours.prep.yml
+#   npm run tutorial specs/approve-team-hours.yml
+#
+# What it does, as the Member (Carrie Stoltenberg as of Nov 18, 2026, saved by `npm run login -- --as member`):
+#   1. setup: deletes all his unsubmitted entries, then adds 16 h on this week's earlier days
+#      (created with your Admin sign-in, like track-time.yml).
+#   2. steps: he clicks Submit for approval > Submit All himself. It must be him: since #870 a
+#      Team Manager can't approve entries they submitted for someone else.
+# Works Tuesday to Saturday (on Monday this week has no earlier days to fill).
+
+start: /tracker
+account: member
+
+setup:
+  clearUnsubmitted: true
+  fillWeek:
+    weeksAgo: 0
+    totalHours: 16
+    reserveToday: 0
+    project: Patient Portal Redesign
+    notes: [Design review, Sprint planning, Client sync, Bug triage]
+    replace: true
+
+steps:
+  - do: click
+    target: { label: Submit for approval }
+    focus: { role: dialog }
+
+  - do: click
+    target: { role: button, name: Submit All, within: "[role=dialog]", nth: -1 }   # the blue button, not the tab

@@ -1,0 +1,111 @@
+# Kala tutorial: invoice a client (Admin), from the wiki: Admin role, flow 2.
+# Same format as close-payroll.yml; see README.md for every field.
+#
+# SAFE VERSION, like close-payroll.yml (Belen chose that approach for payroll, Nov 20, 2026): nothing
+# changes in Dev. The video walks the existing September 2026 period: a Draft invoice (review it, point
+# at Approve Invoice) and a Sent one (point at the QuickBooks buttons). It never clicks Create invoice
+# period, Generate, Approve Invoice, Refresh or View in QuickBooks, and never types in Invoice Notes
+# (they auto-save and go to QuickBooks).
+#
+# Before recording:
+#   - Records with your own Admin sign-in (no `account:`), from `npm run login`.
+#   - Seen on Dev as Admin, Nov 20, 2026:
+#       Invoices > "Invoice Periods" table: Period, Creator, Invoices, Total Amount, Status. Sep 2026
+#       (Erick Fuentes, 6 invoices) has Draft, Sent and Paid ones. Button "Create invoice period".
+#       Draft "Quillstone Financial - Mobile Banking App v2": Export in Reports, Approve Invoice; Total
+#       Amount, Hours, Avg Rate; tabs Team Members, Time Entries; Invoice Settings (Non-billable
+#       Discount switch, Invoice Notes); preview INV-2026-001.
+#       Sent "Quillstone Financial - Fraud Rules Engine API": View in QuickBooks, Refresh from QuickBooks.
+#     If someone approves or sends the Mobile Banking invoice, pick another Draft and change its name.
+#   - "Generate Invoices" (wiki) is named in a caption only; not seen on screen.
+#   - Invoice Settings and the preview may sit below the fold: check the stills; if a frame is empty,
+#     add `wide: true` or drop that step (the recorder doesn't scroll smoothly).
+
+title: Invoice a client.
+eyebrow: Kala · Invoices
+path: [Kala, Accounting, Invoices]
+tagline: Review. Approve. Send.
+start: /tracker
+
+sections:
+  - { name: Find the invoice, short: Find }
+  - { name: Review it, short: Review }
+  - { name: Approve and send, short: Send }
+
+steps:
+  - section: Find the invoice
+    do: click
+    target: { role: link, name: Invoices }                                 # check: sidebar link name
+    waitFor: { text: Sep 2026 }
+    caption: Open **Invoices** in the sidebar.
+
+  - do: show
+    target: { label: Create invoice period }
+    highlight: { label: Create invoice period }
+    caption: New month? Create a period, then generate invoices.
+
+  - do: click
+    target: { text: Sep 2026 }
+    waitFor: { text: "Quillstone Financial - Mobile Banking App v2" }
+    caption: Open a period.
+
+  - do: show
+    target: { css: "tr:has-text('Mobile Banking App v2')" }                # check: invoice rows are table rows
+    highlight: { css: "tr:has-text('Mobile Banking App v2')" }
+    caption: One invoice per client or project, with its status.
+
+  - section: Review it
+    do: click
+    target: { text: "Quillstone Financial - Mobile Banking App v2" }
+    waitFor: { role: button, name: Approve Invoice }
+    caption: Open a **Draft** invoice.
+
+  - do: show
+    target: { text: Total Amount }
+    highlight:
+      - { text: Total Amount }
+      - { text: Avg Rate }
+    caption: See the total, hours and average rate.
+
+  - do: show
+    target: { role: tab, name: Team Members }
+    highlight: { css: "[role=tabpanel][data-state=active] table" }        # check
+    caption: See hours and amount per person.
+
+  - do: show
+    target: { text: Non-billable Discount }
+    highlight:
+      - { text: Non-billable Discount }
+      - { placeholder: "Add notes to include on the invoice..." }
+    caption: Set a non-billable discount or **Invoice Notes**.
+
+  - do: show
+    target: { text: INV-2026-001 }
+    highlight: { text: INV-2026-001 }
+    caption: Check the preview your client will get.
+    hold: 1
+
+  - section: Approve and send
+    do: show
+    target: { role: button, name: Approve Invoice }
+    highlight: { role: button, name: Approve Invoice }
+    caption: All good? **Approve Invoice** locks its hours.
+
+  - do: click
+    target: { role: link, name: September 2026 }
+    waitFor: { text: "Quillstone Financial - Fraud Rules Engine API" }
+    caption: Approved invoices then go to QuickBooks.
+    duration: 2
+
+  - do: click
+    target: { text: "Quillstone Financial - Fraud Rules Engine API" }
+    waitFor: { role: button, name: Refresh from QuickBooks }
+    caption: Open a **Sent** invoice.
+
+  - do: show
+    target: { role: button, name: Refresh from QuickBooks }
+    highlight:
+      - { text: View in QuickBooks }                                     # may be a link, not a button
+      - { role: button, name: Refresh from QuickBooks }
+    caption: "**Refresh from QuickBooks** shows when it's **Paid**."
+    hold: 1

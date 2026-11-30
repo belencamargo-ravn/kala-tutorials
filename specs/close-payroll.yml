@@ -1,0 +1,111 @@
+# Kala tutorial: close payroll and confirm pay (Admin), from the wiki: Admin role, flow 1.
+# Same format as approve-team-hours.yml; see README.md for every field.
+#
+# SAFE VERSION (chosen by Belen, Nov 20, 2026): nothing changes in Dev. The video opens the Oct 1 - Oct 15, 2026 period, walks through
+# the warnings and the Process Period window, ticks the box and points at Confirm, then cancels in a
+# hidden step. Send Confirmations and Export are pointed at, never clicked:
+#   - Processing locks every entry of 190 members in the period (Dev data the team and QA use).
+#   - On Nov 20, 2026, 189 of 190 members in that period were mapped to Slack: Send Confirmations would
+#     DM them, and it isn't clear whether those are real Ravn Slack accounts.
+#
+# Before recording:
+#   - Records with your own Admin sign-in (no `account:`), from `npm run login`.
+#   - The Oct 1 - Oct 15, 2026 period must still be Open (seen Nov 20, 2026; Sep 1 - Sep 15 is Closed).
+#   - The "not mapped to Slack" notice names Belen Camargo, so your name appears in one step.
+#   - Seen on Dev as Admin, Nov 20, 2026 (Process Period opened and cancelled):
+#       Payroll Periods > Periods tab: Date Range, Status, Hours, Cost, Members.
+#       Period page: Send Confirmations, Process Period, Export CSV, Export PDF; warning "This period
+#       contains 5,550:27:06 unapproved hours across 190 members"; cards Total Hours, Hours Cost,
+#       Adjustments, Total Payroll, Members; "1 member is not mapped to Slack and won't receive
+#       confirmation DMs".
+#       Process Period > alertdialog "Process Payroll Period?", checkbox "I understand that some hours
+#       are not approved and want to proceed anyway", Cancel, Confirm.
+
+title: Close payroll and confirm pay.
+eyebrow: Kala · Payroll
+path: [Kala, Accounting, Payroll]
+tagline: Check. Close. Pay.
+start: /tracker
+
+sections:
+  - { name: Open the pay period, short: Open }
+  - { name: Check before you close, short: Check }
+  - { name: Process the period, short: Process }
+  - { name: Confirm pay and export, short: Pay }
+
+steps:
+  - section: Open the pay period
+    do: click
+    target: { role: link, name: Payroll }                                  # check: sidebar link name
+    waitFor: { text: "Oct 1 - Oct 15, 2026" }
+    caption: Open **Payroll** in the sidebar.
+
+  - do: show
+    target: { css: "tr:has-text('Oct 1 - Oct 15, 2026')" }
+    highlight: { css: "tr:has-text('Oct 1 - Oct 15, 2026')" }
+    caption: Each period shows its status, hours and cost.
+
+  - do: click
+    target: { text: "Oct 1 - Oct 15, 2026" }
+    waitFor: { role: button, name: Process Period }
+    caption: Open the pay period to close.
+
+  - do: show
+    target: { text: Total Payroll }
+    highlight:
+      - { text: Total Hours }
+      - { text: Total Payroll }
+    caption: See hours, cost, adjustments and **Total Payroll**.
+    hold: 1
+
+  - section: Check before you close
+    do: show
+    target: { text: "unapproved hours across", exact: false }
+    highlight: { text: "unapproved hours across", exact: false }
+    caption: Unapproved hours? Ask their Team Managers first.
+
+  - do: show
+    target: { text: "not mapped to Slack", exact: false }
+    highlight: { text: "not mapped to Slack", exact: false }
+    caption: See who won't get a Slack confirmation.
+
+  - section: Process the period
+    do: click
+    target: { role: button, name: Process Period }
+    focus: { role: alertdialog }
+    caption: Click **Process Period**.
+
+  - do: show
+    target: { role: alertdialog }
+    highlight: { text: "This will lock all time entries", exact: false, within: "[role=alertdialog]" }
+    caption: It locks every entry in the period.
+
+  - do: click
+    target: { role: checkbox, within: "[role=alertdialog]" }
+    highlight: { text: "I understand that some hours are not approved", exact: false }
+    caption: Closing anyway? Tick that you understand.
+
+  - do: show
+    target: { role: button, name: Confirm, within: "[role=alertdialog]" }
+    highlight: { role: button, name: Confirm, within: "[role=alertdialog]" }
+    caption: "**Confirm** closes the period and locks its hours."
+    hold: 1
+
+  # Not shown: cancel, so Dev stays as it was.
+  - do: click
+    target: { role: button, name: Cancel, within: "[role=alertdialog]" }
+    hidden: true
+
+  - section: Confirm pay and export
+    do: show
+    target: { role: button, name: Send Confirmations }
+    highlight: { role: button, name: Send Confirmations }
+    caption: "**Send Confirmations** DMs everyone their pay."
+
+  - do: show
+    target: { role: button, name: Export CSV }
+    highlight:
+      - { role: button, name: Export CSV }
+      - { role: button, name: Export PDF }
+    caption: Export a **CSV** or **PDF** for the bank.
+    hold: 1

@@ -1,0 +1,93 @@
+# Kala tutorial: connect Slack for pay confirmations (Admin), from the wiki: Admin role, flow 10.
+# Same format as close-payroll.yml; see README.md for every field.
+#
+# SAFE VERSION (same approach Belen chose for payroll, Nov 20, 2026): nothing changes in Dev or Slack.
+# Slack is already connected on Dev (189 of 190 members mapped on Nov 20, 2026), so the video shows the
+# connected setup and walks the first two wizard steps, then names the last two in captions. It never
+# clicks Connect/Reconnect (needs a real bot token), Save Mappings, Save Channel, Save Template or
+# Re-sync Slack Users.
+#
+# Before recording:
+#   - Records with your own Admin sign-in (no `account:`), from `npm run login`.
+#   - Labels from src/locales/en.json (Settings.integrations.messaging.slack, develop, Nov 27, 2026):
+#     card "Slack Integration", "Connected", "{mapped} of {total} members mapped", "Channel: #name",
+#     "Re-sync Slack Users", "Settings"; wizard "Step {n} of 4: {name}" (Connect, Map Members, Channel,
+#     Message), "Connected to {workspace}", "Next", "Map Organization Members", "Save Mappings",
+#     "Select Discrepancy Channel", "Confirmation Message Template". Not seen on screen: "# check".
+#   - The workspace name and member names appear on screen. They're Dev's, but check the stills for
+#     anything that shouldn't be in a shared video.
+#   - Fact (repo, Oct 2026): members with no Slack user get no confirmation message, and nobody is told.
+#     The wiki marks "Unmatched members get notified another way" as a gap (red).
+
+title: Connect Slack for pay confirmations.
+eyebrow: Kala · Settings
+path: [Kala, Settings, Messaging]
+tagline: Pay confirmed in Slack.
+start: /settings/integrations/messaging
+
+sections:
+  - { name: Check the connection, short: Status }
+  - { name: Walk the setup, short: Setup }
+
+steps:
+  - section: Check the connection
+    do: show
+    target: { text: Slack Integration }
+    highlight:
+      - { text: Slack Integration }
+      - { text: Connected, exact: true }                                   # check
+    caption: In **Settings › Messaging**, Slack shows **Connected**.
+
+  - do: show
+    target: { text: "members mapped", exact: false }
+    highlight:
+      - { text: "members mapped", exact: false }
+      - { text: "Channel:", exact: false }                                 # check
+    caption: See who's matched, and the discrepancy channel.
+    hold: 1
+
+  - do: show
+    target: { role: button, name: Re-sync Slack Users }
+    highlight: { role: button, name: Re-sync Slack Users }
+    caption: New people in Slack? **Re-sync Slack Users**.
+
+  - section: Walk the setup
+    do: click
+    target: { role: link, name: Settings, within: "main" }                # the card's Settings is a link (Button asChild + Link); "main" skips the sidebar's Settings link
+    waitFor: { text: "Step 3 of 4", exact: false }                       # when already connected and mapped, the wizard opens on Channel (SlackOnboardingWizard.tsx)
+    caption: Click **Settings**. Setup has 4 steps.
+
+  - do: click
+    target: { role: button, name: Back }
+    waitFor: { text: Map Organization Members }
+    caption: Click **Back** to see the earlier steps.
+
+  - do: click
+    target: { role: button, name: Back }
+    waitFor: { text: "Connected to", exact: false }
+    caption: Back to step 1.
+
+  - do: show
+    target: { text: "Connected to", exact: false }
+    highlight: { text: "Connected to", exact: false }
+    caption: "1. **Connect** the workspace with a bot token."
+
+  - do: click
+    target: { role: button, name: Next }
+    waitFor: { text: Map Organization Members }
+    caption: Click **Next**.
+
+  - do: show
+    target: { text: "members mapped", exact: false }
+    highlight: { text: "members mapped", exact: false }
+    caption: "2. **Map Members** to their Slack users."
+    hold: 1
+
+  - do: show
+    wide: true
+    caption: "3. Pick a private **Channel** for discrepancies."
+
+  - do: show
+    wide: true
+    caption: "4. Customize the **Message** people get."
+    hold: 1

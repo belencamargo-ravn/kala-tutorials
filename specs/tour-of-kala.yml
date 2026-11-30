@@ -1,0 +1,104 @@
+# Kala tutorial: a tour of Kala (everyone), for the help center's Start guide. It follows the page's
+# three parts: how an hour moves through Kala, the roles, and where things are in the menu.
+# Same format as set-up-your-organization.yml; see README.md for every field.
+#
+# OVERVIEW VIDEO: like set-up-your-organization.yml, it only changes pages and zooms in. Nothing is
+# clicked inside a screen, so nothing changes in Dev.
+#
+# Before recording:
+#   - Records with your own Admin sign-in (no `account:`), from `npm run login`, so every menu group
+#     shows. The captions say people only see the screens their role uses.
+#   - Each screen opens with its current Dev data: check that no real client names, rates or pay show
+#     on Approvals, Payroll and Invoices before sharing (README, step 5).
+#   - Labels from src/locales/en.json (DashboardLayout, develop, Nov 30, 2026): menu groups Track,
+#     Analyze, Manage, Accounting; screens Tracker, Calendar, Time Off, Approvals, Payroll, My Pay,
+#     Invoices, Inbox. Routes from src/app/[locale]/(auth)/(app) on develop (Nov 30, 2026).
+#     Menu links are found by their name: "# check" where a screen has two links with the same name.
+
+title: A tour of Kala.
+eyebrow: Kala · Start guide
+path: [Kala, Start guide]
+tagline: Track it once. It's paid and billed.
+start: /tracker
+
+sections:
+  - { name: How an hour moves, short: Hours }
+  - { name: Who does what, short: Roles }
+  - { name: Find your way, short: Menu }
+
+steps:
+  - section: How an hour moves
+    do: show
+    target: { role: link, name: Tracker }                                  # check
+    highlight: { role: link, name: Tracker }
+    caption: "1. **Track**: log your time on a project."
+
+  - do: show
+    wide: true
+    caption: At week's end, **Submit for approval**.
+
+  - do: goto
+    path: /approvals
+    caption: "2. **Approve**: your manager reviews your hours."
+    wide: true
+
+  - do: goto
+    path: /payroll
+    caption: "3. **Pay**: an Admin closes the pay period."
+    wide: true
+
+  - do: goto
+    path: /my-pay
+    caption: You see your hours and pay in **My Pay**.
+    wide: true
+
+  - do: goto
+    path: /invoices
+    caption: "4. **Invoice**: billable hours become invoices."
+    wide: true
+    hold: 1
+
+  - section: Who does what
+    do: goto
+    path: /tracker
+    caption: Everyone tracks their own time.
+    wide: true
+
+  - do: goto
+    path: /team
+    caption: "**Team Managers** approve their people's hours."
+    wide: true
+
+  - do: goto
+    path: /projects
+    caption: "**Project Managers** run projects and budgets."
+    wide: true
+
+  - do: goto
+    path: /settings/workspace
+    caption: "**Admins** run settings, payroll and invoices."
+    wide: true
+
+  - do: goto
+    path: /tracker
+    hidden: true
+
+  - section: Find your way
+    do: show
+    target: { text: Track, exact: true }                                   # check: menu group label
+    highlight:
+      - { text: Track, exact: true }
+      - { text: Analyze, exact: true }
+      - { text: Manage, exact: true }
+      - { text: Accounting, exact: true }
+    caption: The menu groups screens by what you're doing.
+
+  - do: show
+    target: { role: link, name: Inbox }                                    # check
+    highlight: { role: link, name: Inbox }
+    caption: Your notifications are in **Inbox**.
+
+  - do: show
+    wide: true
+    caption: You only see the screens your role uses.
+    hold: 1

@@ -1,0 +1,76 @@
+# Kala tutorial: find people with no Team Manager (Admin), from the wiki: Admin role, flow 7.
+# Same format as see-who-you-manage.yml; see README.md for every field.
+#
+# Before recording:
+#   - Records with your own Admin sign-in (no `account:`), from `npm run login`.
+#   - SAFE: nothing changes in Dev. The video filters the list, opens a person's group picker and
+#     points at a group, then closes it without picking. Who has no Team Manager on Dev wasn't
+#     checked, so the steps use "the first person in the filtered list", not a name.
+#   - Needs at least one active member with no Team Manager on Dev; if the list is empty, step 3 fails.
+#   - Labels from src/locales/en.json (TeamMembers, develop) and the Team page seen in the Nov 20, 2026
+#     run (filters "Active", "All roles", "All groups", "Any Team Manager"; columns Name, Role, Groups,
+#     Team Managers, Avg Hours/Week): filter option "No Team Manager", cell "None · Admins approve",
+#     row buttons "Add to group" / "Edit <name>'s groups", picker search "Find a group...".
+#     The group "Testing" had Team Manager Linda Harris on Nov 18, 2026. "# check" = not seen on screen.
+
+title: Find people with no Team Manager.
+eyebrow: Kala · Team
+path: [Kala, Manage, Team]
+tagline: Nobody falls through the cracks.
+start: /tracker
+
+sections:
+  - { name: Filter the list, short: Find }
+  - { name: Give them a manager, short: Fix }
+
+steps:
+  - section: Filter the list
+    do: click
+    target: { role: link, name: Team }
+    waitFor: { text: Avg Hours/Week }
+    caption: Open **Team** in the sidebar.
+
+  - do: click
+    target: { text: Any Team Manager }                                     # check: the filter button
+    focus: { css: "[data-radix-popper-content-wrapper]" }
+    caption: Open the **Team Manager** filter.
+
+  - do: click
+    target: { text: No Team Manager, within: "[data-radix-popper-content-wrapper]" }   # check
+    waitFor: { text: "None · Admins approve" }
+    caption: Pick **No Team Manager**.
+
+  - do: key
+    key: Escape
+    hidden: true
+
+  - do: show
+    target: { css: "tbody tr:has-text('None · Admins approve')", nth: 0 }
+    highlight: { text: "None · Admins approve", nth: 0 }
+    caption: Their hours and time off go to Admins.
+    hold: 1
+
+  - section: Give them a manager
+    do: click
+    target: { css: "tbody tr:has-text('None · Admins approve') button:has-text('Add to group'), tbody tr:has-text('None · Admins approve') button[aria-label^='Edit']", nth: 0 }   # check
+    focus: { css: "[data-radix-popper-content-wrapper]" }
+    caption: Add them to a group that has a Team Manager,
+
+  - do: show
+    target: { text: Testing, within: "[data-radix-popper-content-wrapper]" }   # check: group exists
+    highlight: { text: Testing, within: "[data-radix-popper-content-wrapper]" }
+    caption: like **Testing**, managed by Linda Harris.
+
+  # Not shown: close the picker without adding anyone.
+  - do: key
+    key: Escape
+    hidden: true
+
+  - do: show
+    wide: true
+    caption: Or give them a Team Manager in **Settings › Members**.
+
+  - do: show
+    wide: true
+    caption: Leave them out, and Admins keep approving.
+    hold: 1

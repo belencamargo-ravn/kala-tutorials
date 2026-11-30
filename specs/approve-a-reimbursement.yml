@@ -1,0 +1,81 @@
+# Kala tutorial: approve a reimbursement (Admin), from the wiki: Admin role, flow 3.
+# Same format as approve-team-time-off.yml; see README.md for every field.
+#
+# Before recording:
+#   - Run the prep FIRST:
+#       npm run record specs/approve-a-reimbursement.prep.yml
+#     Carrie Stoltenberg (`member`) asks for $86.40, "Team lunch with the client", with the sample
+#     receipt, so it waits as Pending. (A different description from ask-for-a-refund.yml: Kala never
+#     deletes approved refunds, so that video's approved "Airport taxi" row stays on Dev.)
+#   - Approved rows from earlier runs stay in the list too, so every target is the PENDING row,
+#     and after approving, the video shows Kala's "Expense approved" message.
+#   - Records with your own Admin sign-in (no `account:`), from `npm run login`.
+#   - Recording APPROVES it on Dev: $86.40 is added to Carrie's open pay period (Oct 1 - Oct 15, 2026).
+#     Kala can't delete approved refunds, so each run adds one more approved $86.40 on Dev.
+#   - The row's approve and reject buttons are a green check and a red X with no text label, so the
+#     targets use the icon's colour class. With receipts attached, the check opens the Receipts window,
+#     whose footer has Reject and Approve (ExpensesPageContent.tsx, develop, Nov 20, 2026).
+#   - Seen on Dev as Admin, Nov 20, 2026: Expenses list (Team Member, Tags, Amount, Date, Status,
+#     Actions); no request was pending then, so the icons and the window weren't seen: "# check".
+#   - Not shown: deleting a non-pending expense (row menu > Delete), the wiki's "No" branch.
+
+title: Approve a reimbursement.
+eyebrow: Kala · Expenses
+path: [Kala, Accounting, Expenses]
+tagline: Check the receipt. Approve. Paid back.
+start: /tracker
+
+sections:
+  - { name: Find the request, short: Find }
+  - { name: Check the receipts, short: Receipts }
+  - { name: Approve it, short: Approve }
+
+steps:
+  - section: Find the request
+    do: click
+    target: { role: link, name: Expenses }                                 # check: sidebar link name
+    waitFor: { css: "tr:has-text('Team lunch with the client'):has-text('Pending')" }
+    caption: Open **Expenses** in the sidebar.
+
+  - do: show
+    target: { css: "tr:has-text('Team lunch with the client'):has-text('Pending')" }
+    highlight: { css: "tr:has-text('Team lunch with the client'):has-text('Pending')" }
+    caption: See everyone's expenses and their status.
+
+  - do: show
+    target: { text: Pending, within: "tr:has-text('Team lunch with the client'):has-text('Pending')" }
+    highlight: { text: Pending, within: "tr:has-text('Team lunch with the client'):has-text('Pending')" }
+    caption: "**Pending** ones are waiting for you."
+
+  - section: Check the receipts
+    do: click
+    target: { css: "tr:has-text('Team lunch with the client'):has-text('Pending') button:has(svg.text-green-600)" }   # check: the green check
+    focus: { role: dialog }
+    caption: Click the green check to review it.
+
+  - do: show
+    target: { role: dialog }
+    highlight: { role: dialog }
+    caption: Look at the **Receipts** before you decide.
+    hold: 1
+
+  - section: Approve it
+    do: show
+    target: { role: button, name: Approve, within: "[role=dialog]" }
+    highlight:
+      - { role: button, name: Reject, within: "[role=dialog]" }
+      - { role: button, name: Approve, within: "[role=dialog]" }
+    caption: "**Reject** it, or **Approve** it."
+
+  - do: click
+    target: { role: button, name: Approve, within: "[role=dialog]" }
+    waitFor: { text: Expense approved }
+    focus: { css: "[data-sonner-toast]" }
+    caption: Click **Approve**.
+
+  - do: show
+    wide: true
+    target: { css: "tr:has-text('Team lunch with the client')" }
+    highlight: { text: Approved, within: "tr:has-text('Team lunch with the client')" }
+    caption: Approved. It's added to their open pay period.
+    hold: 1

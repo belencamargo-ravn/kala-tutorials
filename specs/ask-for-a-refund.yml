@@ -1,0 +1,127 @@
+# Kala tutorial: asking for a refund (reimbursement) as a Member — wiki: Member role, flow 3.
+# Same format as request-time-off.yml; see README.md for every field.
+#
+# Before recording:
+#   - Records as a Member, through impersonation: `npm run login -- --as member` (same as the time-off video).
+#   - Needs your own Admin sign-in too (`npm run login`): setup and the hidden approve step use it.
+#   - `setup:` below (also on its own: npm run prep specs/ask-for-a-refund.yml) removes this person's
+#     reimbursements from earlier runs with the same description, so the list shows only the new one.
+#   - The receipt is template/assets/sample-receipt.png: a made-up receipt marked "SAMPLE RECEIPT - DEMO ONLY".
+#   - Refunds only appear when Payroll is on for the organization (it is on Kala Dev).
+#   - The refund is dated Oct 14, 2026: see the note above the Date steps.
+#   - Labels checked on Kala Dev on Nov 17, 2026 (as Admin). "# check" marks targets not seen as a Member yet.
+
+title: Ask for a refund.
+eyebrow: Kala · My Pay
+path: [Kala, My Pay, My Adjustments]
+tagline: Fill. Attach. Get paid back.
+start: /tracker
+account: member        # record as the Member saved by `npm run login -- --as member`
+
+setup:
+  removeReimbursements: { description: Airport taxi to client offsite }
+
+sections:
+  - { name: Open the request form, short: Open }
+  - { name: Fill in the details, short: Details }
+  - { name: Send it for review, short: Submit }
+  - { name: Once it's approved, short: Approved }
+
+steps:
+  - section: Open the request form
+    do: click
+    target: { role: link, name: My Pay }
+    waitFor: { role: tab, name: My Adjustments }
+    caption: Go to **My Pay** in the sidebar.
+
+  - do: click
+    target: { role: tab, name: My Adjustments }
+    caption: Open **My Adjustments**. Your refunds live here.
+
+  - do: click
+    target: { role: button, name: Request }
+    focus: { css: "[role=dialog]:has(#description)" }
+    caption: Click **Request** to start a new one.
+
+  - section: Fill in the details
+    do: click
+    target: { text: Travel & Lodging, within: "[role=dialog]:has(#description)" }
+    caption: Pick a **Tag**, like **Travel & Lodging**.
+
+  - do: type
+    target: { placeholder: "0.00", within: "[role=dialog]:has(#description)" }
+    text: "86.40"
+    caption: Type the **Amount** you paid.
+
+  # The date must fall in an OPEN payroll period, or Kala refuses: "No open payroll period exists
+  # for the selected date." On Dev (Nov 17, 2026) the only open periods are Sep 16-30 and Oct 1-15,
+  # so the video picks Oct 14. If you re-record in another month, or someone closes Oct 1-15, check
+  # Payroll for an open period and change the month clicks and the day name below to match.
+  - do: click
+    target: { css: "div.grid:has(> label:text-is('Date')) button", within: "[role=dialog]:has(#description)" }
+    focus: { css: "[data-radix-popper-content-wrapper]" }
+    caption: Click the **Date** to say when you paid.
+    duration: 2.4
+
+  - do: click
+    target: { role: button, name: Go to the Previous Month, within: "[data-radix-popper-content-wrapper]" }
+    caption: Go back a month if needed,
+    duration: 1.4
+
+  - do: click
+    target: { role: button, name: "Wednesday, October 14th, 2026", within: "[data-radix-popper-content-wrapper]" }
+    caption: then pick the day.
+    duration: 1.6
+
+  # The calendar stays open after picking a day: close it (Escape closes only the calendar, not the form).
+  - do: key
+    key: Escape
+    hidden: true
+
+  - do: type
+    target: { placeholder: Enter a description, within: "[role=dialog]:has(#description)" }
+    text: Airport taxi to client offsite
+    caption: Say what it was in the **Description**.
+
+  - do: type
+    target: { placeholder: Additional notes, within: "[role=dialog]:has(#description)" }
+    text: Round trip for the Q4 planning offsite
+    caption: Add **Notes** for Accounting if you like.
+
+  - do: upload
+    target: { role: button, name: Attach receipts, within: "[role=dialog]:has(#description)" }
+    input: "#receipt-files"
+    file: template/assets/sample-receipt.png
+    highlight: { css: "div.grid:has(> label:text-is('Receipts'))", within: "[role=dialog]:has(#description)" }   # check
+    caption: "**Attach receipts**: photos or PDFs, up to 5."
+    hold: 1
+
+  - section: Send it for review
+    do: click
+    target: { role: button, name: Submit Request, within: "[role=dialog]:has(#description)" }
+    waitFor: { text: Airport taxi to client offsite, within: tbody }    # check: the new row
+    focus: { css: "[data-sonner-toast]" }
+    caption: Hit **Submit Request**. An Admin reviews it.
+
+  - do: show
+    wide: true
+    target: { text: Airport taxi to client offsite, within: tbody }
+    highlight:
+      - { text: Airport taxi to client offsite, within: tbody }
+      - { text: Pending, within: "tr:has-text('Airport taxi to client offsite')" }   # check
+    caption: It stays **Pending** until it's reviewed.
+    hold: 1
+
+  # Behind the scenes: approve it with your own Admin sign-in (not shown), then reload.
+  - do: approveReimbursement
+    hidden: true
+
+  - section: Once it's approved
+    do: show
+    wide: true
+    target: { text: Airport taxi to client offsite, within: tbody }
+    highlight:
+      - { text: Airport taxi to client offsite, within: tbody }
+      - { text: Approved, within: "tr:has-text('Airport taxi to client offsite')" }
+    caption: Approved? It's added to your open pay period.
+    hold: 1

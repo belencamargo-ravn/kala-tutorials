@@ -1,0 +1,176 @@
+# Kala tutorial: check your team's workload (Team Manager), from the wiki: Team Manager role, flow 3.
+# Same format as see-who-you-manage.yml; see README.md for every field.
+#
+# Before recording:
+#   - Records as a Team Manager, through impersonation: `npm run login -- --as manager`, then click
+#     Impersonate on Linda Harris (same as approve-team-hours.yml). She manages Carrie Stoltenberg
+#     directly (seen Nov 18, 2026).
+#   - Carrie must be on the organization's defaults before recording: as Admin, open Team › Carrie ›
+#     Utilization and check that "Use organization defaults" is on. The last section of this script
+#     switches her back to defaults (hidden steps), so the video can be re-recorded.
+#   - The video uses "This Week". On Nov 20, 2026 Carrie showed 16 h of 40 h scheduled (40%), a clear
+#     "off target" example. If her row is missing or on target, run approve-team-hours.prep.yml first
+#     or pick another preset ("Last Week", "This Month").
+#   - Picking a preset doesn't close the date popup, so a hidden Escape step closes it.
+#   - Recording CHANGES Dev data for a few seconds: it saves a 6 h, Monday-to-Thursday target for
+#     Carrie, then puts her back on the organization's defaults.
+#
+# What the code says (develop, Nov 20, 2026), and where it differs from the wiki:
+#   - Reports' "Group by" is already "User" by default, so the video only points at it.
+#   - Grouped by User, Reports shows a table with Duration, Scheduled and Utilization per teammate
+#     (seen in the Nov 20, 2026 run), which matches the wiki.
+#   - A Team Manager can change the target of the people they manage, but only view their own
+#     ("You can't change your own utilization target. Ask an admin to update it."). Never record on Linda.
+#   - Export opens a menu (Save as PDF, Save as CSV, Customize...). The video shows it but doesn't
+#     download anything.
+#   - Labels come from src/locales/en.json and the components on develop; none were seen on screen
+#     as a Team Manager yet. "# check" marks the targets most likely to need a fix after a --headed run.
+
+title: Check your team's workload.
+eyebrow: Kala · Reports
+path: [Kala, Analyze, Reports]
+tagline: Spot it. Adjust it. Share it.
+start: /tracker
+account: manager
+
+sections:
+  - { name: Spot who's off target, short: Spot }
+  - { name: Adjust their target, short: Adjust }
+  - { name: Share the report, short: Share }
+
+steps:
+  - section: Spot who's off target
+    do: click
+    target: { role: link, name: Reports }
+    waitFor: { css: "[data-testid=report-utilization]" }
+    caption: Open **Reports** in the sidebar.
+
+  - do: click
+    target: { role: button, name: This Week }                              # check: header date button
+    focus: { css: "[data-radix-popper-content-wrapper]" }
+    caption: Pick the period to check.
+
+  - do: click
+    target: { text: This Week, within: "[data-radix-popper-content-wrapper]" }
+    waitFor: { text: Carrie Stoltenberg }
+    caption: Pick a preset, like **This Week**, or any dates.
+
+  - do: key
+    key: Escape
+    hidden: true
+
+  - do: show
+    target: { css: "[data-testid=report-utilization]" }
+    highlight:
+      - { text: Total, exact: true, nth: 0 }                               # check: the summary cards
+      - { css: "[data-testid=report-utilization]" }
+    caption: Compare your team's **Total** with **Scheduled** hours.
+
+  - do: click
+    target: { label: Show utilization target }
+    focus: { css: "div.bg-card:has(#show-utilization)" }                   # check: the chart card
+    caption: Turn on **Show utilization target** on the chart.
+
+  - do: show
+    target: { text: "Group by:", exact: true }
+    highlight: { text: "Group by:", exact: true }
+    caption: Reports are grouped by **User**, one row per teammate.
+
+  - do: show
+    target: { css: "tr:has-text('Carrie Stoltenberg')" }                   # check: table row
+    highlight: { css: "tr:has-text('Carrie Stoltenberg')" }
+    caption: See logged vs. **Scheduled** hours and **Utilization**.
+    hold: 1
+
+  - section: Adjust their target
+    do: click
+    target: { role: link, name: Team }
+    waitFor: { text: Carrie Stoltenberg }
+    caption: Someone below target? Open **Team**.
+
+  - do: click
+    target: { text: "Carrie.Stoltenberg@", exact: false }               # the email opens her page (the name doesn't)
+    waitFor: { role: tab, name: Utilization }
+    caption: Click the teammate to open their page.
+
+  - do: click
+    target: { role: tab, name: Utilization }
+    waitFor: { label: Use organization defaults }
+    caption: Open the **Utilization** tab.
+
+  - do: show
+    target: { css: "[data-slot=card]:has-text('Utilization Target')" }
+    highlight: { css: "[data-slot=card]:has-text('Utilization Target')" }
+    caption: Most people follow the **organization defaults**.
+    hold: 1
+
+  - do: click
+    target: { role: switch, name: Use organization defaults }
+    caption: Different schedule? Turn the defaults off.
+
+  - do: type
+    target: { label: Daily utilization target }
+    clear: true
+    text: "6"
+    caption: Set their **Daily utilization target**.
+
+  - do: click
+    target: { css: "label:has([aria-label='Friday'])" }                    # pills are hidden checkboxes: click the label
+    highlight: { role: group, name: Working days }
+    caption: Untick the days they don't work.
+
+  - do: click
+    target: { role: button, name: Save }
+    waitFor: { text: Utilization target updated }
+    highlight: { text: Changes apply from today, exact: false }
+    caption: Click **Save**. It applies from today on.
+    hold: 1
+
+  - section: Share the report
+    do: click
+    target: { role: link, name: Reports }
+    waitFor: { css: "[data-testid=report-utilization]" }
+    caption: Go back to **Reports**.
+    duration: 2
+
+  - do: click
+    target: { role: button, name: Export }
+    focus: { role: menu }
+    caption: Need to share it? Click **Export**.
+
+  - do: show
+    target: { role: menuitem, name: Save as PDF }
+    highlight:
+      - { role: menuitem, name: Save as PDF }
+      - { role: menuitem, name: Save as CSV }
+    caption: Save it as a **PDF** or a **CSV**.
+    hold: 1
+
+  # Clean up, not shown: close the menu and put Carrie back on the organization's defaults.
+  - do: key
+    key: Escape
+    hidden: true
+
+  - do: click
+    target: { role: link, name: Team }
+    waitFor: { text: Carrie Stoltenberg }
+    hidden: true
+
+  - do: click
+    target: { text: "Carrie.Stoltenberg@", exact: false }
+    waitFor: { role: tab, name: Utilization }
+    hidden: true
+
+  - do: click
+    target: { role: tab, name: Utilization }
+    waitFor: { label: Use organization defaults }
+    hidden: true
+
+  - do: click
+    target: { role: switch, name: Use organization defaults }
+    hidden: true
+
+  - do: click
+    target: { role: button, name: Save }
+    waitFor: { text: Utilization target updated }
+    hidden: true

@@ -1,0 +1,131 @@
+# Kala tutorial: add a person and give them manager powers (Admin), from the wiki: Admin role, flow 5.
+# Same format as close-payroll.yml; see README.md for every field.
+#
+# Before recording:
+#   - Records with your own Admin sign-in (no `account:`), from `npm run login`.
+#   - INVITE IS SAFE (like close-payroll.yml): the video fills the Invite form (new.hire@example.com,
+#     Member) and points at Send Invite, then cancels. Send Invite emails a real WorkOS invitation.
+#   - MANAGER POWERS ARE REAL, then undone: Kristi Jenkins (a Member) gets the Team Manager role over
+#     Willard Carroll, saved; hidden steps at the end take the role back ("Take the role" confirm).
+#     If a run fails halfway, check Kristi's role in Settings > Members before running again.
+#   - Not clicked: Impersonate (it would switch the recorder's own sign-in to Kristi), cost and billing
+#     rates (pointed at), Project Manager (named in a caption; check-project-budget.yml covers PMs).
+#   - Labels from src/locales/en.json (Settings.members, Team) and what was seen on Nov 20, 2026 when
+#     Orlo Hayes was made PM: role button in the row opens "<name>'s role" with checkboxes Admin,
+#     Project Manager (+ "Select Project"), Team Manager, Member, and Save. The Team Manager's member
+#     picker and the Invite dialog weren't seen: "# check".
+
+title: Add a person and make them a manager.
+eyebrow: Kala · Settings
+path: [Kala, Settings, Members]
+tagline: Invite. Assign. Manage.
+start: /settings/members
+
+sections:
+  - { name: Invite a person, short: Invite }
+  - { name: Make them a Team Manager, short: Manager }
+  - { name: Check their setup, short: Check }
+
+steps:
+  - section: Invite a person
+    do: click
+    target: { role: button, name: Invite }
+    focus: { role: dialog }
+    caption: In **Settings › Members**, click **Invite**.
+
+  - do: type
+    target: { placeholder: email@example.com }                             # check
+    text: new.hire@example.com
+    caption: Enter their work email.
+
+  - do: show
+    target: { role: combobox, within: "[role=dialog]" }                    # check: the role picker
+    highlight: { role: combobox, within: "[role=dialog]" }
+    caption: Pick their role. Most people start as **Member**.
+
+  - do: show
+    target: { role: button, name: Send Invite, within: "[role=dialog]" }
+    highlight: { role: button, name: Send Invite, within: "[role=dialog]" }
+    caption: "**Send Invite** emails them a link to join."
+    hold: 1
+
+  # Not shown: close the form without sending.
+  - do: key
+    key: Escape
+    hidden: true
+
+  - section: Make them a Team Manager
+    do: type
+    target: { placeholder: Search by name or email }
+    text: Kristi
+    waitFor: { css: "tr:has-text('Kristi Jenkins')" }
+    caption: Find the person who'll manage others.
+
+  - do: show
+    target: { css: "tr:has-text('Kristi Jenkins')" }
+    highlight: { css: "tr:has-text('Kristi Jenkins')" }
+    caption: Set their **Cost Rate** and **Billing Rate** in the row.
+
+  - do: click
+    target: { css: "tr:has-text('Kristi Jenkins') button:has-text('Member')" }
+    focus: { role: dialog }
+    caption: Click their role to open it.
+
+  - do: click
+    target: { role: checkbox, name: Team Manager }
+    caption: Tick **Team Manager**.
+
+  - do: click
+    target: { text: Select user, within: "[role=dialog]" }                 # check: the members picker
+    focus: { css: "[data-radix-popper-content-wrapper]" }
+    caption: Choose the people they manage directly.
+
+  - do: type
+    target: { placeholder: "Search users..." }                             # check
+    text: Willard
+    duration: 1.6
+    caption: Search by name.
+
+  - do: click
+    target: { text: Willard Carroll, within: "[data-radix-popper-content-wrapper]" }
+    caption: Pick **Willard Carroll**.
+
+  - do: key
+    key: Escape
+    hidden: true
+
+  - do: click
+    target: { role: button, name: Save, within: "[role=dialog]" }
+    waitFor: { text: Role updated }
+    focus: { css: "[data-sonner-toast]" }
+    caption: Click **Save**. Groups can be added in **Team**.
+
+  - section: Check their setup
+    do: show
+    target: { css: "tr:has-text('Kristi Jenkins')" }
+    highlight: { css: "tr:has-text('Kristi Jenkins') button:has-text('Team Manager')" }   # check
+    caption: Kristi is now a **Team Manager**.
+
+  - do: show
+    target: { css: "tr:has-text('Kristi Jenkins') button:has-text('Impersonate')" }
+    highlight: { css: "tr:has-text('Kristi Jenkins') button:has-text('Impersonate')" }
+    caption: "**Impersonate** them to check what they see."
+    hold: 1
+
+  # Clean up, not shown: take the Team Manager role back.
+  - do: click
+    target: { css: "tr:has-text('Kristi Jenkins') button:has-text('Team Manager')" }
+    hidden: true
+
+  - do: click
+    target: { role: checkbox, name: Team Manager }
+    hidden: true
+
+  - do: click
+    target: { role: button, name: Save, within: "[role=dialog]" }
+    hidden: true
+
+  - do: click
+    target: { role: button, name: Take the role, within: "[role=alertdialog]" }   # check: removal confirm
+    waitFor: { css: "tr:has-text('Kristi Jenkins') button:has-text('Member')" }
+    hidden: true

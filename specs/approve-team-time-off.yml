@@ -1,0 +1,84 @@
+# Kala tutorial: approve time off for the people you manage (Team Manager), from the wiki:
+# Team Manager role, flow 4. Same format as approve-team-hours.yml; see README.md for every field.
+#
+# Before recording:
+#   - Run the prep FIRST, the same day:
+#       npm run record specs/approve-team-time-off.prep.yml
+#     It has Carrie Stoltenberg (the person saved as `member`) request Vacation for Nov 23 - Nov 25.
+#   - Records as a Team Manager, through impersonation: `npm run login -- --as manager`, then click
+#     Impersonate on Linda Harris. She manages Carrie directly (seen Nov 18, 2026).
+#   - Recording APPROVES the request on Dev: Carrie's Vacation balance goes down 24 h. The prep cancels
+#     it again on the next run, which gives the hours back.
+#   - Not shown: the wiki's first step, "Get notification when a request arrives". PR #1531 (Team
+#     Managers get a notice) shows as merged, but it isn't confirmed on Dev. Once it is, an Inbox step
+#     can open the video.
+#   - Other people's requests may be in Linda's list too. Every target below is Carrie's row only.
+#   - Labels from the repo's verify-kala notes (time-off-requests.md, as Admin) and approve-time-off.yml.
+#     "# check" marks what wasn't seen as a Team Manager yet.
+#   - approve-time-off.yml is the Admin version of this flow (your own sign-in). Keep both, or delete it.
+
+title: Approve your team's time off.
+eyebrow: Kala · Time off
+path: [Kala, Track, Time Off]
+tagline: Review. Approve. Done.
+start: /tracker
+account: manager
+
+sections:
+  - { name: Find the request, short: Find }
+  - { name: Approve it, short: Approve }
+
+steps:
+  - section: Find the request
+    do: click
+    target: { role: link, name: Time Off }
+    waitFor: { css: "tr:has-text('Carrie Stoltenberg'):has-text('Nov 23 - Nov 25, 2026')" }   # check: name in the row
+    caption: Open **Time Off** in the sidebar.
+
+  - do: show
+    target: { role: tab, name: Requests }
+    highlight: { role: tab, name: Requests }
+    caption: "**Requests** lists the people you manage."
+
+  - do: show
+    target: { css: "tr:has-text('Carrie Stoltenberg'):has-text('Nov 23 - Nov 25, 2026')" }
+    highlight:
+      - { css: "tr:has-text('Carrie Stoltenberg'):has-text('Nov 23 - Nov 25, 2026')" }
+    caption: New requests wait here as **Pending**.
+    hold: 1
+
+  - section: Approve it
+    do: click
+    target: { css: "tr:has-text('Carrie Stoltenberg'):has-text('Nov 23 - Nov 25, 2026') button", nth: -1 }   # the row's ... menu
+    focus: { role: menu }
+    caption: Open the request's **...** menu.
+
+  - do: show
+    target: { role: menuitem, name: Approve }
+    highlight:
+      - { role: menuitem, name: Approve }
+      - { role: menuitem, name: Reject }
+    caption: "**Approve** it, or **Reject** it with a reason."
+
+  - do: click
+    target: { role: menuitem, name: Approve }
+    focus: { role: alertdialog }
+    caption: Choose **Approve**.
+
+  - do: show
+    target: { role: alertdialog }
+    highlight: { role: alertdialog }
+    caption: Check who it's for and the dates.
+
+  - do: click
+    target: { role: button, name: Approve, within: "[role=alertdialog]" }
+    waitFor: { text: Approved, within: "tr:has-text('Carrie Stoltenberg'):has-text('Nov 23 - Nov 25, 2026')" }
+    focus: { css: "[data-sonner-toast]" }
+    caption: Click **Approve** to confirm.
+
+  - do: show
+    wide: true
+    target: { css: "tr:has-text('Carrie Stoltenberg'):has-text('Nov 23 - Nov 25, 2026')" }
+    highlight: { css: "tr:has-text('Carrie Stoltenberg'):has-text('Nov 23 - Nov 25, 2026')" }
+    caption: Done. It's **Approved**, and their balance goes down.
+    hold: 1

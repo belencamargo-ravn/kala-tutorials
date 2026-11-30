@@ -1,0 +1,69 @@
+# Kala tutorial: see your pay in My Pay (Member), from the wiki: Member role, flow 4.
+# Same format as ask-for-a-refund.yml; see README.md for every field.
+#
+# Before recording:
+#   - Records as a Member, through impersonation: `npm run login -- --as member` (Carrie Stoltenberg,
+#     same as ask-for-a-refund.yml).
+#   - Nothing changes in Dev: this flow only reads.
+#   - A pay period appears here only after an Admin processes it. On Nov 20, 2026 the only processed
+#     (Closed) period on Dev was Sep 1 - Sep 15, 2026, so that's the row the video expects. The steps
+#     use "the first period in the list", not a date. If the list says "No pay history yet", Carrie is
+#     not in a processed period: ask before processing one (close-payroll.yml is safe-only on purpose).
+#   - Flagging a wrong pay happens in the Slack message, not in Kala: named in a caption only.
+#   - Labels from src/locales/en.json (MyPayHistory, MyPayPeriodDetail, develop, Nov 27, 2026): tabs
+#     "Pay Periods" / "My Adjustments", columns Pay Period, Status, Hours, Pay Amount; detail page
+#     "Pay Period Details" with Hours Worked, Cost Rate ("No rate set" if missing), Pay Amount, Base Pay
+#     (Time), Bonuses, Deductions, Reimbursements, Total Pay, "By Project". "# check" = not seen on screen.
+
+title: See your pay in My Pay.
+eyebrow: Kala · My Pay
+path: [Kala, Accounting, My Pay]
+tagline: Hours in. Pay out. All clear.
+start: /tracker
+account: member
+
+sections:
+  - { name: Open your pay history, short: History }
+  - { name: Check a pay period, short: Details }
+
+steps:
+  - section: Open your pay history
+    do: click
+    target: { role: link, name: My Pay }
+    waitFor: { role: tab, name: Pay Periods }
+    caption: Open **My Pay** in the sidebar.
+
+  - do: show
+    target: { css: "main tbody tr", nth: 0 }                               # check: periods are table rows
+    highlight: { css: "main tbody tr", nth: 0 }
+    caption: Each processed period, with hours and **Pay Amount**.
+    hold: 1
+
+  - section: Check a pay period
+    do: click
+    target: { css: "main tbody tr", nth: 0 }
+    waitFor: { text: Total Pay }
+    caption: Click a period to see how it was calculated.
+
+  - do: show
+    target: { text: Hours Worked }
+    highlight:
+      - { text: Hours Worked }
+      - { text: Cost Rate }
+    caption: Your **Hours Worked** times your **Cost Rate**,
+
+  - do: show
+    target: { text: Total Pay }
+    highlight: { text: Total Pay }                                         # "Base Pay (Time)" wasn't shown (Nov 27, 2026)
+    caption: plus any bonuses or refunds = **Total Pay**.
+    hold: 1
+
+  - do: show
+    target: { text: By Project }
+    highlight: { text: By Project }
+    caption: See your hours **By Project**.
+
+  - do: show
+    wide: true
+    caption: Something wrong? Flag it from the Slack message.
+    hold: 1

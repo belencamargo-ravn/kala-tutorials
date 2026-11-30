@@ -1,0 +1,63 @@
+# Kala tutorial: approving a time-off request (Team Manager / Admin).
+# Same format as track-time.yml; see README.md for every field.
+#
+# Before recording:
+#   - Record request-time-off.yml FIRST: it leaves the Member's pending Nov 23 - Nov 25 request
+#     that this video approves. (Its prep cancels that request again next time, approved or not.)
+#   - Records with your own Admin sign-in (no `account:`), from `npm run login`.
+#   - Keep the dates in sync with request-time-off.yml ("Nov 23 - Nov 25, 2026" below).
+
+title: Approve time off.
+eyebrow: Kala · Time off
+path: [Kala, Track, Time Off]
+tagline: Review. Approve. Done.
+start: /tracker
+
+sections:
+  - { name: Find the request, short: Find }
+  - { name: Approve it, short: Approve }
+
+steps:
+  - section: Find the request
+    do: click
+    target: { role: link, name: Time Off }
+    waitFor: { text: "Nov 23 - Nov 25, 2026" }
+    caption: Managers and Admins open **Time Off**.
+
+  - do: show
+    target: { text: "Nov 23 - Nov 25, 2026" }
+    highlight:
+      - { text: "Nov 23 - Nov 25, 2026" }
+      - { text: Pending, within: "tr:has-text('Nov 23 - Nov 25, 2026')" }
+    caption: New requests wait here as **Pending**.
+
+  - section: Approve it
+    do: click
+    target: { css: "tr:has-text('Nov 23 - Nov 25, 2026') button", nth: -1 }   # the row's ... menu
+    focus: { role: menu }
+    caption: Open the request's **...** menu.
+
+  - do: click
+    target: { role: menuitem, name: Approve }
+    focus: { role: alertdialog }
+    caption: Choose **Approve**.
+
+  - do: show
+    target: { role: alertdialog }
+    highlight: { role: alertdialog }
+    caption: Check who it's for and how many days.
+
+  - do: click
+    target: { role: button, name: Approve, within: "[role=alertdialog]" }
+    waitFor: { text: Approved, within: "tr:has-text('Nov 23 - Nov 25, 2026')" }
+    focus: { css: "[data-sonner-toast]" }
+    caption: Click **Approve** to confirm.
+
+  - do: show
+    wide: true
+    target: { text: "Nov 23 - Nov 25, 2026" }
+    highlight:
+      - { text: "Nov 23 - Nov 25, 2026" }
+      - { text: Approved, within: "tr:has-text('Nov 23 - Nov 25, 2026')" }
+    caption: Done. The request is now **Approved**.
+    hold: 1

@@ -1,0 +1,78 @@
+# Kala tutorial: check a project's budget (Project Manager), from the wiki: Project Manager role, flow 2.
+# Same format as read-project-hours.yml; see README.md for every field.
+#
+# Before recording:
+#   - Records as Orlo Hayes, the only person on Dev whose role is just Project Manager, saved as `pm`
+#     (same as read-project-hours.yml). He manages Patient Portal Redesign since Nov 20, 2026.
+#   - Nothing changes in Dev: the video SHOWS where the billing rate is set, but doesn't change it.
+#   - Seen on Dev as Admin, Nov 20, 2026:
+#       - Projects list: Patient Portal Redesign, "$59,978 of $99,500", "60%".
+#       - Analytics tab: "Budget Status" with a Revenue Budget ($59,978.35 / $99,500.00, 60%) and the
+#         warning "75.3h of billable time has no billing rate and isn't counted".
+#       - Assignments tab: Users table with Name, Role, Billing Rate, Cost Rate (all "Default").
+#     As a PM the Analytics tab shows no Cost, Gross Profit or Margin (wiki), and Revenue only with
+#     Billing Rate Visibility. If Orlo sees no Revenue Budget, that setting is off: "# check" steps.
+#   - Clicking the project name opens its page after a short delay; waitFor covers it.
+#   - Wiki order is warning, then set the rate, then budget status. The video shows the budget status
+#     and the warning together (same card), then where the rate is set.
+
+title: Check a project's budget.
+eyebrow: Kala · Projects
+path: [Kala, Manage, Projects]
+tagline: Spent. Budget. On track.
+start: /tracker
+account: pm
+
+sections:
+  - { name: Compare your projects, short: Compare }
+  - { name: Open the budget, short: Budget }
+  - { name: Fix missing rates, short: Rates }
+
+steps:
+  - section: Compare your projects
+    do: click
+    target: { role: link, name: Projects }
+    waitFor: { text: Patient Portal Redesign }
+    caption: Open **Projects** in the sidebar.
+
+  - do: show
+    target: { css: "[data-testid^='project-cell-']:has-text('Patient Portal Redesign')" }    # one row per project
+    highlight: { css: "[data-testid^='project-cell-']:has-text('Patient Portal Redesign')" }
+    caption: See tracked vs. budget and **Progress** for each.
+    hold: 1
+
+  - section: Open the budget
+    do: click
+    target: { css: "a[data-testid^='list-item-']:has-text('Patient Portal Redesign')" }      # the row is a link
+    waitFor: { role: tab, name: Analytics }
+    caption: Open a project you manage.
+
+  - do: show
+    target: { text: Total Hours }
+    highlight:
+      - { text: Total Hours }
+      - { text: Billable % }                                               # check
+    caption: "**Analytics** shows its hours and revenue."
+
+  - do: show
+    target: { text: Budget Status }
+    highlight: { css: "[data-slot=card]:has-text('Budget Status')" }       # check: the budget card
+    caption: See **Budget Status**, spent vs. budget and %.
+    hold: 1
+
+  - do: show
+    target: { text: "has no billing rate and isn't counted", exact: false }
+    highlight: { text: "has no billing rate and isn't counted", exact: false }
+    caption: Billable hours with no rate aren't counted.
+
+  - section: Fix missing rates
+    do: click
+    target: { role: tab, name: Assignments }
+    waitFor: { text: Billing Rate }
+    caption: Open the **Assignments** tab.
+
+  - do: show
+    target: { text: Billing Rate }
+    highlight: { css: "th:has-text('Billing Rate')" }                      # check
+    caption: Set each person's **Billing Rate** here.
+    hold: 1

@@ -1,0 +1,68 @@
+# Prep for approve-a-reimbursement.yml: NOT a video. Run it with `npm run record`, never `npm run tutorial`.
+#
+#   npm run record specs/approve-a-reimbursement.prep.yml
+#   npm run tutorial specs/approve-a-reimbursement.yml
+#
+# What it does, as the Member (Carrie Stoltenberg as of Nov 18, 2026, saved by `npm run login -- --as member`):
+#   1. setup: cancels her earlier pending "Team lunch with the client" refund, if any. Approved ones from
+#      earlier runs stay (Kala never deletes approved refunds); the video targets the Pending row.
+#   2. steps: the same clicks as ask-for-a-refund.yml up to Submit Request, so it waits as Pending.
+# The refund is dated Oct 14, 2026: it must fall in an OPEN pay period (Oct 1 - Oct 15 was open on
+# Nov 20, 2026). If that period gets closed, change the date like in ask-for-a-refund.yml.
+
+start: /tracker
+account: member
+
+setup:
+  removeReimbursements: { description: Team lunch with the client, keepApproved: true }
+
+steps:
+  - section: Open the request form
+    do: click
+    target: { role: link, name: My Pay }
+    waitFor: { role: tab, name: My Adjustments }
+
+  - do: click
+    target: { role: tab, name: My Adjustments }
+
+  - do: click
+    target: { role: button, name: Request }
+
+  - section: Fill in the details
+    do: click
+    target: { text: Travel & Lodging, within: "[role=dialog]:has(#description)" }
+
+  - do: type
+    target: { placeholder: "0.00", within: "[role=dialog]:has(#description)" }
+    text: "86.40"
+
+  - do: click
+    target: { css: "div.grid:has(> label:text-is('Date')) button", within: "[role=dialog]:has(#description)" }
+
+  - do: click
+    target: { role: button, name: Go to the Previous Month, within: "[data-radix-popper-content-wrapper]" }
+
+  - do: click
+    target: { role: button, name: "Wednesday, October 14th, 2026", within: "[data-radix-popper-content-wrapper]" }
+
+  - do: key
+    key: Escape
+    hidden: true
+
+  - do: type
+    target: { placeholder: Enter a description, within: "[role=dialog]:has(#description)" }
+    text: Team lunch with the client
+
+  - do: type
+    target: { placeholder: Additional notes, within: "[role=dialog]:has(#description)" }
+    text: Round trip for the Q4 planning offsite
+
+  - do: upload
+    target: { role: button, name: Attach receipts, within: "[role=dialog]:has(#description)" }
+    input: "#receipt-files"
+    file: template/assets/sample-receipt.png
+
+  - section: Send it for review
+    do: click
+    target: { role: button, name: Submit Request, within: "[role=dialog]:has(#description)" }
+    waitFor: { text: Team lunch with the client, within: tbody }    # check: the new row

@@ -1,0 +1,54 @@
+# Prep for approve-team-time-off.yml: NOT a video. Run it with `npm run record`, never `npm run tutorial`.
+#
+#   npm run record specs/approve-team-time-off.prep.yml
+#   npm run tutorial specs/approve-team-time-off.yml
+#
+# What it does, as the Member (Carrie Stoltenberg as of Nov 18, 2026, saved by `npm run login -- --as member`):
+#   1. setup: cancels her requests on Nov 23 - Nov 25 (pending or approved, from earlier runs of this
+#      or request-time-off.yml) and tops her Vacation balance up to 40 h.
+#   2. steps: she requests Vacation for Nov 23 - Nov 25 herself, so it waits as Pending for her
+#      Team Manager (Linda Harris).
+# Same dates as request-time-off.yml and approve-time-off.yml. They must be later THIS month: the
+# Requests list only shows "This Month". In a later month, change the two calendar dates here and the
+# "Nov 23 - Nov 25, 2026" text in approve-team-time-off.yml.
+
+start: /tracker
+account: member
+
+setup:
+  cancelTimeOffRequests: { from: 2026-11-23, to: 2026-11-25 }
+  timeOffBalance:
+    policy: Vacation
+    atLeastHours: 40
+
+steps:
+  - do: click
+    target: { role: link, name: Time Off }
+    waitFor: { role: button, name: Request }
+
+  - do: click
+    target: { role: button, name: Request }
+    focus: { role: dialog }
+
+  - do: click
+    target: { role: combobox, within: "[role=dialog]" }
+
+  - do: click
+    target: { role: option, name: Vacation }
+
+  - do: click
+    target: { role: button, name: Select dates }
+
+  - do: click
+    target: { role: button, name: "Monday, November 23rd, 2026", within: "[data-radix-popper-content-wrapper]" }
+
+  - do: click
+    target: { role: button, name: "Wednesday, November 25th, 2026", within: "[data-radix-popper-content-wrapper]" }
+
+  - do: type
+    target: { placeholder: Add a note (optional) }
+    text: Family trip, back on Thursday
+
+  - do: click
+    target: { role: button, name: Submit, within: "[role=dialog]" }
+    waitFor: { text: "Nov 23 - Nov 25, 2026" }

@@ -1,0 +1,80 @@
+# Kala tutorial: read the hours on your projects (Project Manager), from the wiki: Project Manager
+# role, flow 1. Same format as see-who-you-manage.yml; see README.md for every field.
+#
+# Before recording:
+#   - The PM must actually manage a project: their sidebar shows Projects (under Manage) and Reports.
+#     A person whose role is Project Manager but who manages no project sees an empty list (Nov 20, 2026).
+#   - Records as a Project Manager, through impersonation, saved under a NEW name:
+#       npm run login -- --as pm
+#     then click Impersonate on someone whose role is ONLY Project Manager. Zelma Kutch and Loyce
+#     Welch-Hartmann are also Team Managers, so they'd show Team Manager screens too: avoid them.
+#   - Seen Nov 20, 2026 (as a PM who is also a TM): entries are grouped by day (not a table), the date
+#     button opens on "Last 7 Days", and a Total / Billable / Entries bar sits above the list.
+#   - Nothing to prepare: this flow only looks at data, it changes nothing. The PM's projects need
+#     entries this month.
+#   - Labels from the wiki and src/locales/en.json (develop, Nov 20, 2026); the date picker works like
+#     Reports' (check-team-workload.yml). Nothing was seen on screen as a PM yet: "# check" marks
+#     the likely fixes.
+#   - Not shown: the "Needs a look" toggle on Time Entries (flags suspicious entries). It isn't in
+#     the wiki flow.
+
+title: Read the hours on your projects.
+eyebrow: Kala · Time Entries
+path: [Kala, Analyze, Time Entries]
+tagline: See it. Flag it. Done.
+start: /tracker
+account: pm
+
+sections:
+  - { name: Open your projects' hours, short: Open }
+  - { name: Read the entries, short: Read }
+  - { name: "Something looks wrong?", short: Flag }
+
+steps:
+  - section: Open your projects' hours
+    do: click
+    target: { role: link, name: Time Entries }
+    waitFor: { text: "Entries:", exact: false }                             # the Total / Billable / Entries bar
+    caption: Open **Time Entries** in the sidebar.
+
+  - do: click
+    target: { role: button, name: Last 7 Days }                            # the page opens on Last 7 Days
+    focus: { css: "[data-radix-popper-content-wrapper]" }
+    caption: Pick the dates to check.
+
+  - do: click
+    target: { text: This Month, within: "[data-radix-popper-content-wrapper]" }
+    waitFor: { text: "Entries:", exact: false }
+    caption: Pick a preset, like **This Month**, or any dates.
+
+  - do: key
+    key: Escape
+    hidden: true
+
+  - section: Read the entries
+    do: show
+    target: { text: "Total:", exact: false }
+    highlight:
+      - { text: "Total:", exact: false }
+      - { text: "Entries:", exact: false }
+    caption: See the **Total**, **Billable** hours and **Entries**.
+
+  - do: show
+    target: { text: Patient Portal Redesign, nth: 0 }                      # check: a project this PM manages
+    highlight: { text: Patient Portal Redesign, nth: 0 }
+    caption: See every entry on the projects you manage.
+    hold: 1
+
+  - do: show
+    wide: true
+    caption: It's read only. You can't edit or approve here.
+
+  - section: "Something looks wrong?"
+    do: show
+    wide: true
+    caption: Something looks off? Tell their **Team Manager**.
+
+  - do: show
+    wide: true
+    caption: Their Team Manager or an Admin fixes and approves it.
+    hold: 1

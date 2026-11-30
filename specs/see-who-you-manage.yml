@@ -1,0 +1,99 @@
+# Kala tutorial: see who you manage, and why (Team Manager), from the wiki: Team Manager role, flow 2.
+# Same format as approve-team-hours.yml; see README.md for every field.
+#
+# Before recording:
+#   - Nothing to prepare: this flow only looks at data, it changes nothing.
+#   - Records as a Team Manager, through impersonation: `npm run login -- --as manager`, then click
+#     Impersonate on Linda Harris (same as approve-team-hours.yml).
+#   - Relies on Dev data seen on Nov 18, 2026 (as Admin):
+#       - Linda manages Carrie Stoltenberg directly (also Loyce Welch-Hartmann and Zelma Kutch).
+#       - The only group on Dev is "Testing": Team Manager Linda Harris, one member, Erick Fuentes.
+#     If someone changes the "Testing" group, the "Why" section breaks: check Team › Groups first.
+#   - The "— direct" / "— Testing" tag in the Team Managers column is a hover tooltip, which the
+#     recorder can't show. So the video shows the "why" on the person's page instead.
+#   - Labels checked on Kala Dev on Nov 18, 2026 as Admin. "# check" marks what wasn't seen as a Team Manager.
+
+title: See who you manage, and why.
+eyebrow: Kala · Team
+path: [Kala, Manage, Team]
+tagline: Your people. Your groups.
+start: /tracker
+account: manager
+
+sections:
+  - { name: See who you manage, short: People }
+  - { name: See why you manage them, short: Why }
+  - { name: See your groups, short: Groups }
+
+steps:
+  - section: See who you manage
+    do: click
+    target: { role: link, name: Team }
+    waitFor: { text: Carrie Stoltenberg }
+    caption: Open **Team** in the sidebar.
+
+  - do: show
+    target: { css: "tbody tr:has-text('Carrie Stoltenberg')" }
+    highlight: { css: "tbody tr:has-text('Carrie Stoltenberg')" }
+    caption: Everyone you manage is listed here.
+
+  - do: show
+    target: { css: "th:has-text('Team Managers')" }
+    highlight:
+      - { css: "th:has-text('Groups')" }
+      - { css: "th:has-text('Team Managers')" }
+    caption: See each person's **Groups** and **Team Managers**.
+
+  - section: See why you manage them
+    do: click
+    target: { label: Group }
+    focus: { css: "[data-radix-popper-content-wrapper]" }
+    caption: Open the **All groups** filter.
+
+  - do: click
+    target: { role: option, name: Testing }                              # check: Linda sees this group
+    waitFor: { text: Erick Fuentes }
+    caption: Pick a group to see who comes through it.
+
+  - do: click
+    target: { text: erickfuentes@ravn.co }
+    waitFor: { role: tab, name: Groups }
+    caption: Click a person to open their page.
+
+  - do: click
+    target: { role: tab, name: Groups }
+    waitFor: { text: Admins can also approve. }
+    caption: Open the **Groups** tab.
+
+  - do: show
+    target: { css: "[data-slot=card]:has-text('The groups this member is in.')" }
+    highlight: { css: "[data-slot=card]:has-text('The groups this member is in.')" }
+    caption: See the groups they're in.
+
+  - do: show
+    target: { css: "[data-slot=card]:has-text('Admins can also approve.')" }
+    highlight: { css: "[data-slot=card]:has-text('Admins can also approve.')" }
+    caption: See every **Team Manager** who can approve them.
+
+  - section: See your groups
+    do: click
+    target: { role: link, name: Team }
+    waitFor: { role: tab, name: Groups }
+    caption: Go back to **Team**.
+    duration: 2
+
+  - do: click
+    target: { role: tab, name: Groups }
+    waitFor: { css: "tbody tr:has-text('Testing')" }
+    caption: Switch to **Groups**.
+
+  - do: show
+    target: { css: "tbody tr:has-text('Testing')" }
+    highlight: { css: "tbody tr:has-text('Testing')" }
+    caption: See each group's members and Team Managers.
+
+  - do: show
+    wide: true
+    highlight: { text: Only Admins can change Groups, exact: false }     # check: wording from the wiki
+    caption: Someone missing? Ask an Admin to add them.
+    hold: 1
